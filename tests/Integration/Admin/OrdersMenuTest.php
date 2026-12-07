@@ -24,29 +24,32 @@ final class OrdersMenuTest extends TestCase
     use CommerceHostTrait;
 
     /**
-     * @return array<string, array{string, bool, bool, bool}>
+     * @return array<string, array{string, bool, bool, bool, bool}>
      */
     public static function screenProvider(): array
     {
         return [
-            'the list'           => ['/admin/extension/commerce/orders', true, false, false],
-            'an order'           => ['/admin/extension/commerce/order', true, false, false],
-            'a step'             => ['/admin/extension/commerce/order-action', true, false, false],
-            'the zones'          => ['/admin/extension/commerce/zones', false, true, false],
-            'a zone'             => ['/admin/extension/commerce/zone', false, true, false],
-            'the rates'          => ['/admin/extension/commerce/rates', false, false, true],
-            'another screen'     => ['/admin/extension/commerce/elsewhere', false, false, false],
-            'a screen ending so' => ['/admin/extension/commerce/old-orders', false, false, false],
+            'the list'           => ['/admin/extension/commerce/orders', true, false, false, false],
+            'an order'           => ['/admin/extension/commerce/order', true, false, false, false],
+            'a step'             => ['/admin/extension/commerce/order-action', true, false, false, false],
+            'the zones'          => ['/admin/extension/commerce/zones', false, true, false, false],
+            'a zone'             => ['/admin/extension/commerce/zone', false, true, false, false],
+            'the rates'          => ['/admin/extension/commerce/rates', false, false, true, false],
+            'the vouchers'       => ['/admin/extension/commerce/vouchers', false, false, false, true],
+            'a voucher'          => ['/admin/extension/commerce/voucher', false, false, false, true],
+            'another screen'     => ['/admin/extension/commerce/elsewhere', false, false, false, false],
+            'a screen ending so' => ['/admin/extension/commerce/old-orders', false, false, false, false],
         ];
     }
 
     #[Test]
     #[DataProvider('screenProvider')]
-    public function leadsToOrdersWithHowManyAreActiveThenToShipping(
+    public function leadsToOrdersWithHowManyAreActiveThenToShippingAndVouchers(
         string $path,
         bool $orders,
         bool $zones,
         bool $rates,
+        bool $vouchers,
     ): void {
         $this->addOrder();
         $this->addOrder(['status' => 'processing']);
@@ -60,6 +63,7 @@ final class OrdersMenuTest extends TestCase
                     new MenuItem('Zones', 'zones', current: $zones),
                     new MenuItem('Classes and rates', 'rates', current: $rates),
                 ]),
+                new MenuGroup('Discounts', [new MenuItem('Vouchers', 'vouchers', current: $vouchers)]),
             ],
             $this->host->menu(CommerceExtension::HANDLE, new ServerRequest('GET', $path)),
         );

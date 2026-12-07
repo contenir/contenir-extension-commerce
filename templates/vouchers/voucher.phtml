@@ -1,0 +1,177 @@
+<?php
+/**
+ * A voucher's record screen: Update Voucher (or Add Voucher) in a sticky header with Cancel and Save; the
+ * code, Amount or Percentage and how much (off the items, never the shipping), the minimum spend, the use
+ * limit (Once, Any number of times, or a limit the voucher already has) and its first and last days. The
+ * sidebar shows its status now and how often it has been used. Problems show under their field. A saved
+ * voucher no order has used has Delete; one an order used can't be deleted, so its history stays whole,
+ * and while it can still be used it has End now instead, which makes today its last day. Both ask first.
+ *
+ * @var array{
+ *     voucher: \Contenir\Commerce\Model\Entity\VoucherEntity,
+ *     form: \Contenir\Extension\Commerce\Discount\VoucherForm,
+ *     status: \Contenir\Extension\Commerce\Discount\VoucherStatus,
+ *     orders: int
+ * } $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+use Contenir\Commerce\Discount\VoucherDiscountType;
+use Contenir\Extension\Commerce\Discount\VoucherStatus;
+use Contenir\Extension\Commerce\Discount\VoucherTerms;
+use Contenir\Extension\Commerce\Form\Count;
+
+$voucher = $values['voucher'];
+$form    = $values['form'];
+$status  = $values['status'];
+$orders  = $values['orders'];
+$endable = 0 < $orders && in_array($status, [VoucherStatus::Active, VoucherStatus::UsedUp, VoucherStatus::Invalid], true);
+$id      = $voucher->voucherId;
+$query   = null === $id ? [] : ['voucher' => $id];
+$error   = static fn(string $field): ?string => $form->errors[$field] ?? null;
+$field   = static function (string $name, string $label, string $control, string $help = '') use ($error, $view): string {
+    $problem = $error($name);
+
+    return '<div class="form__field' . (null === $problem ? '' : ' form__field--error') . '">'
+        . '<label class="form__label" for="voucher-' . $name . '">' . $label . '</label>' . $control
+        . (null === $problem ? '' : '<p class="form__error" id="voucher-' . $name . '-error">' . $view->escape($problem) . '</p>')
+        . ('' === $help ? '' : '<p class="form__description">' . $help . '</p>')
+        . '</div>';
+};
+$input   = static function (string $name, string $value, string $attributes = '') use ($error, $view): string {
+    return '<input id="voucher-' . $name . '" name="' . $name . '" class="input form__control" value="' . $view->escape($value) . '"' . $attributes
+        . (null === $error($name) ? '' : ' aria-invalid="true" aria-describedby="voucher-' . $name . '-error"') . '>';
+};
+$limits  = ['1' => 'Once', '' => 'Any number of times'];
+if (! array_key_exists($form->limit, $limits)) {
+    $limits[$form->limit] = "{$form->limit} times";
+}
+$lastDay = VoucherTerms::lastDay($voucher);
+$said    = match ($status) {
+    VoucherStatus::Active => 'Buyers can use it now.',
+    VoucherStatus::Scheduled => 'Buyers can use it from ' . $voucher->startsAt?->format('j M Y') . '.',
+    VoucherStatus::Expired => 'Its last day was ' . $lastDay?->format('j M Y') . '.',
+    VoucherStatus::UsedUp => 'It has been used as many times as its limit allows.',
+    VoucherStatus::Invalid => 'Its stored rules aren’t valid, so buyers can’t use it. Save it again to fix them.',
+};
+?>
+                <div class="pageheader pageheader--row pageheader--sticky">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title"><?= null === $id ? 'Add Voucher' : 'Update Voucher' ?></h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <a class="btn btn--ghost" href="<?= $view->escape($view->url('vouchers')) ?>"><?= $view->icon('x') ?><span>Cancel</span></a>
+<?php if (null !== $id && 0 === $orders): ?>
+                        <button type="button" class="btn btn--outline btn--destructive" commandfor="voucher-delete" command="show-modal"><?= $view->icon('trash') ?><span>Delete</span></button>
+<?php elseif ($endable): ?>
+                        <button type="button" class="btn btn--outline btn--destructive" commandfor="voucher-end" command="show-modal"><?= $view->icon('x') ?><span>End now</span></button>
+<?php endif ?>
+                        <button type="submit" form="voucher-form" class="btn btn--primary"><?= $view->icon('check') ?><span>Save</span></button>
+                    </div>
+                </div>
+
+                <form id="voucher-form" method="post" action="<?= $view->escape($view->url('voucher', $query)) ?>">
+                    <?= $view->token() ?>
+
+                    <div class="grid grid--2-1 grid--start record-layout">
+                        <div class="record-layout__main record-layout__stack">
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Voucher</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <?= $field('code', 'Code', $input('code', $form->code, ' maxlength="64" autocapitalize="characters" required'), 'Letters and numbers. Buyers type it in the cart, in any case.') ?>
+
+                                    <div class="grid grid--2 grid--gap-md">
+                                        <fieldset class="form__field">
+                                            <legend class="form__label">Discount</legend>
+                                            <div class="cluster cluster--md">
+<?php foreach (VoucherDiscountType::cases() as $type): ?>
+                                                <label class="radio"><input type="radio" class="radio__input" name="type" value="<?= $view->escape($type->value) ?>"<?= $type === $form->type ? ' checked' : '' ?>><span class="radio__label"><?= $view->escape($type->label()) ?></span></label>
+<?php endforeach ?>
+                                            </div>
+                                        </fieldset>
+                                        <?= $field('amount', 'Amount', $input('amount', $form->amount, ' inputmode="decimal" required'), 'Dollars and cents, or a percentage, taken off the items, never the shipping.') ?>
+
+                                    </div>
+                                    <div class="grid grid--2 grid--gap-md">
+                                        <?= $field('minimum', 'Minimum spend', $input('minimum', $form->minimum, ' inputmode="decimal"'), 'Items total before the discount. An amount voucher needs one above its amount, so no order comes to $0.') ?>
+
+                                        <?= $field('limit', 'Use limit', '<select id="voucher-limit" name="limit" class="select form__control">' . implode('', array_map(
+                                            static fn(string|int $value, string $label): string => '<option value="' . $view->escape((string) $value) . '"' . ((string) $value === $form->limit ? ' selected' : '') . '>' . $view->escape($label) . '</option>',
+                                            array_keys($limits),
+                                            $limits,
+                                        )) . '</select>') ?>
+
+                                    </div>
+                                    <div class="grid grid--2 grid--gap-md">
+                                        <?= $field('starts', 'Starts', $input('starts', $form->starts, ' type="date"'), 'Blank to start now.') ?>
+
+                                        <?= $field('ends', 'Ends', $input('ends', $form->ends, ' type="date"'), 'Its last day. Blank for no end date.') ?>
+
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="record-layout__aside record-layout__stack">
+<?php if (null !== $id): ?>
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Status</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <p><span class="badge badge--<?= $view->escape($status->tone()) ?>"><?= $view->escape($status->label()) ?></span></p>
+                                    <p><?= $view->escape($said) ?></p>
+                                </div>
+                            </section>
+<?php endif ?>
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Used</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+<?php if (0 === $voucher->timesUsed): ?>
+                                    <p>Not used yet. A code is used up only when payment completes.</p>
+<?php else: ?>
+                                    <p>Used by <?= $voucher->timesUsed ?> paid <?= 1 === $voucher->timesUsed ? 'order' : 'orders' ?><?= null === $voucher->usageLimit ? '' : ' of ' . $voucher->usageLimit . ' allowed' ?>. A code is used up only when payment completes.</p>
+<?php endif ?>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </form>
+<?php if (null !== $id && 0 === $orders): ?>
+
+                <dialog class="alertdialog" id="voucher-delete" role="alertdialog" aria-labelledby="voucher-delete-title" aria-describedby="voucher-delete-description">
+                    <form class="alertdialog__dialog" method="post" action="<?= $view->escape($view->url('voucher-delete', $query)) ?>">
+                        <?= $view->token() ?>
+
+                        <div class="alertdialog__header">
+                            <span class="alertdialog__icon alertdialog__icon--destructive"><?= $view->icon('trash') ?></span>
+                            <h2 class="alertdialog__title" id="voucher-delete-title">Delete <?= $view->escape($voucher->code) ?>?</h2>
+                            <p class="alertdialog__description" id="voucher-delete-description">No order has used this voucher. Deleting it can’t be undone.</p>
+                        </div>
+                        <div class="alertdialog__footer">
+                            <button type="button" class="btn btn--outline" commandfor="voucher-delete" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--destructive">Delete voucher</button>
+                        </div>
+                    </form>
+                </dialog>
+<?php elseif ($endable): ?>
+
+                <dialog class="alertdialog" id="voucher-end" role="alertdialog" aria-labelledby="voucher-end-title" aria-describedby="voucher-end-description">
+                    <form class="alertdialog__dialog" method="post" action="<?= $view->escape($view->url('voucher-end', $query)) ?>">
+                        <?= $view->token() ?>
+
+                        <div class="alertdialog__header">
+                            <span class="alertdialog__icon alertdialog__icon--destructive"><?= $view->icon('trash') ?></span>
+                            <h2 class="alertdialog__title" id="voucher-end-title">End <?= $view->escape($voucher->code) ?> now?</h2>
+                            <p class="alertdialog__description" id="voucher-end-description"><?= $view->escape(Count::of($orders, 'order', 'orders')) ?> used this voucher, so it can’t be deleted. Ending it makes today its last day: buyers can’t use it after now, and the orders keep it in their history.</p>
+                        </div>
+                        <div class="alertdialog__footer">
+                            <button type="button" class="btn btn--outline" commandfor="voucher-end" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--destructive">End now</button>
+                        </div>
+                    </form>
+                </dialog>
+<?php endif ?>
