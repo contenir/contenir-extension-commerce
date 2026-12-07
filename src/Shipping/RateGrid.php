@@ -42,13 +42,16 @@ final readonly class RateGrid
         $ids     = self::ids($zones);
         $fields  = NewRows::column($posted, 'class');
         $byClass = self::byClass($rates);
-        $rows    = array_map(static function (ShippingClassEntity $class) use ($fields, $ids, $byClass): RateRow {
-            $id = $class->shippingClassId ?? 0;
+        $rows    = array_map(
+            static function (ShippingClassEntity $class) use ($fields, $ids, $byClass): RateRow {
+                $id = $class->shippingClassId ?? 0;
 
-            return is_array($fields[$id] ?? null)
-                ? RateRow::posted($class, $fields[$id], $ids)
-                : RateRow::stored($class, $byClass[$id] ?? []);
-        }, $classes);
+                return is_array($fields[$id] ?? null)
+                    ? RateRow::posted($class, $fields[$id], $ids)
+                    : RateRow::stored($class, $byClass[$id] ?? []);
+            },
+            $classes,
+        );
 
         return new self($zones, [...$rows, ...NewRows::of(NewRows::column($posted, 'new'), $ids)]);
     }
