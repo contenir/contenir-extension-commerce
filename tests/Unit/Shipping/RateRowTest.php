@@ -35,24 +35,24 @@ final class RateRowTest extends TestCase
     public static function fieldsProvider(): array
     {
         return [
-            'all there'           => [
+            'all there'              => [
                 ['name' => 'Book', 'weight' => '1.5', 'first' => [3 => '10', 4 => ''], 'extra' => [3 => '5', 4 => '']],
                 [],
             ],
-            'no name'             => [['name' => '  '], ['name' => 'Name the class.']],
-            'a weight that isn’t' => [
+            'no name'                => [['name' => '  '], ['name' => 'Name the class.']],
+            'a weight, not a number' => [
                 ['name' => 'Book', 'weight' => 'heavy'],
                 [
                     'weight' => 'Enter the weight in kilograms, such as 2.25.',
                 ],
             ],
-            'half a rate'         => [
+            'half a rate'            => [
                 ['name' => 'Book', 'first' => [4 => '10']],
                 [
                     'zone-4' => 'Enter both prices, or neither for no rate.',
                 ],
             ],
-            'fields not text'     => [
+            'fields not text'        => [
                 ['name' => ['Book'], 'first' => 'ten', 'extra' => [3 => 5]],
                 [
                     'name' => 'Name the class.',

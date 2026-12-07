@@ -63,8 +63,8 @@ final readonly class ZoneForm
         $problems  = array_filter(array_map(
             static fn(string $code): ?string => match (true) {
                 ! array_key_exists($code, $known) => sprintf('%s is not a country on the list.', $code),
-                array_key_exists($code, $taken)   => sprintf('%s is in %s already.', $known[$code], $taken[$code]),
-                default                           => null,
+                array_key_exists($code, $taken) => sprintf('%s is in %s already.', $known[$code], $taken[$code]),
+                default => null,
             },
             $countries,
         ));
