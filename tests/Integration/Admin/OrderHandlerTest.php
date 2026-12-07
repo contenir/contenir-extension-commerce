@@ -83,6 +83,17 @@ final class OrderHandlerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, array{int, string}>
+     */
+    public static function newsletterProvider(): array
+    {
+        return [
+            'opted in'     => [1, 'Yes'],
+            'not opted in' => [0, 'No'],
+        ];
+    }
+
     #[Test]
     public function asksHowMuchToRefundOfWhatIsLeft(): void
     {
@@ -194,6 +205,29 @@ final class OrderHandlerTest extends TestCase
     }
 
     #[Test]
+    public function drawsTheBillingAddressTheBuyerGave(): void
+    {
+        $id = $this->addOrder([
+            'delivery_name'      => 'Alex Buyer',
+            'delivery_address_1' => '1 Sample Street',
+            'delivery_suburb'    => 'Exampleton',
+            'delivery_country'   => 'AU',
+            'billing_name'       => 'Accounts',
+            'billing_address_1'  => '2 Example Road',
+            'billing_address_2'  => 'Level 3',
+            'billing_suburb'     => 'Wellington',
+            'billing_postcode'   => '6011',
+            'billing_country'    => 'NZ',
+        ]);
+        $html = $this->drawn($this->page(OrderHandler::class, query: ['order' => $id]));
+
+        static::assertStringContainsString(
+            '<dt class="datalist__label">Invoice to</dt><dd class="datalist__value">Accounts<br>2 Example Road<br>Level 3<br>Wellington 6011<br>New Zealand</dd>',
+            $html,
+        );
+    }
+
+    #[Test]
     public function drawsTheBuyerDeliveryAndBillingCards(): void
     {
         $this->addZone('Rest of world', ['US']);
@@ -234,7 +268,7 @@ final class OrderHandlerTest extends TestCase
                 ),
                 str_contains(
                     $html,
-                    '<dt class="datalist__label">Invoice to</dt><dd class="datalist__value"><span class="text--muted">Not set</span></dd>',
+                    '<dt class="datalist__label">Invoice to</dt><dd class="datalist__value"><span class="text--muted">Same as delivery</span></dd>',
                 ),
             ],
         );
@@ -427,6 +461,21 @@ final class OrderHandlerTest extends TestCase
         static::assertStringContainsString(
             '<dt class="datalist__label">Refunded</dt><dd class="datalist__value"><span class="text--muted">None</span></dd>',
             $this->drawn($this->page(OrderHandler::class, query: ['order' => $id])),
+        );
+    }
+
+    #[Test]
+    #[DataProvider('newsletterProvider')]
+    public function saysWhetherTheBuyerAskedForTheNewsletter(int $optIn, string $answer): void
+    {
+        $id   = $this->addOrder(['newsletter_opt_in' => $optIn]);
+        $html = $this->drawn($this->page(OrderHandler::class, query: ['order' => $id]));
+
+        static::assertStringContainsString(
+            '<dt class="datalist__label">Newsletter</dt>'
+                . "\n"
+                . "                                        <dd class=\"datalist__value\">{$answer}</dd>",
+            $html,
         );
     }
 

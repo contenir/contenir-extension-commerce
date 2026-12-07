@@ -91,8 +91,12 @@ final class OrderViewTest extends TestCase
     public function gathersTheScreen(): void
     {
         $order = OrderFactory::shipped('US', [
-            'status'  => OrderStatus::Processing,
-            'created' => new DateTimeImmutable('2027-02-01 09:00'),
+            'status'          => OrderStatus::Processing,
+            'created'         => new DateTimeImmutable('2027-02-01 09:00'),
+            'billingName'     => 'Accounts',
+            'billingAddress1' => '2 Example Road',
+            'billingSuburb'   => 'Carlton',
+            'billingCountry'  => 'AU',
         ]);
         $lines = [OrderFactory::line('Harbour at dawn')];
         $view  = OrderView::of($order, $lines, [], 'Rest of world', new Destination());
@@ -102,6 +106,7 @@ final class OrderViewTest extends TestCase
                 $order,
                 'warning-muted',
                 ['Alex Buyer', '1 Sample Street', 'Exampleton VIC 3000', 'United States'],
+                ['Accounts', '2 Example Road', 'Carlton'],
                 'Rest of world',
                 $lines,
                 ['Order placed'],
@@ -111,6 +116,7 @@ final class OrderViewTest extends TestCase
                 $view->order,
                 $view->tone,
                 $view->address,
+                $view->billing,
                 $view->zone,
                 $view->lines,
                 [$view->timeline[0]->title],

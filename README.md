@@ -41,16 +41,17 @@ are refused with a message. The CMS lends none yet.
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
 partial refund, so those don't show in it. The home country, whose orders are listed without their country, is
-Australia. Billing and the buyer's newsletter choice read "Not set": the order entity contenir-commerce maps has no
-columns for them.
+Australia. Billing shows the billing address the buyer gave, or "Same as delivery" for a shipped order without one, and
+the buyer's newsletter choice reads Yes or No.
 
 ## Requirements
 
 - PHP 8.3, 8.4 or 8.5, with intl
 - A CMS that hosts contenir/contenir-extension-api 0.9.7 or later and lends add-ons the site's database
-- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses. They are
-  not in a tagged release yet, so this package requires `2.0.x-dev` (contenir-commerce's `main`); the constraint
-  becomes `^2.0` once contenir-commerce is tagged
+- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, billing
+  address and newsletter opt-in. They are not in a tagged release yet. Until contenir/contenir-commerce#27 is merged
+  this package requires that branch as `dev-feat/billing-newsletter as 2.0.x-dev`; it goes back to `2.0.x-dev`
+  (contenir-commerce's `main`) then, and becomes `^2.0` once contenir-commerce is tagged
 
 ## Development
 

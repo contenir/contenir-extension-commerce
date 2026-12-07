@@ -17,7 +17,7 @@ use function implode;
 
 /**
  * One order as its screen shows it: the status badge's tone, the delivery
- * address, zone and tracking, the lines with the items' total, shipping,
+ * address, zone and tracking, the billing address, the lines with the items' total, shipping,
  * total and the tax it includes (or that it's a tax-free export), what has
  * been refunded and is left, the timeline, and the actions its status
  * offers.
@@ -26,6 +26,7 @@ final readonly class OrderView
 {
     /**
      * @param list<string>                  $address
+     * @param list<string>                  $billing
      * @param list<AbstractOrderItemEntity> $lines
      * @param list<TimelineEntry>           $timeline
      *
@@ -35,6 +36,7 @@ final readonly class OrderView
         public AbstractOrderEntity $order,
         public string $tone,
         public array $address,
+        public array $billing,
         public ?string $zone,
         public string $tracking,
         public array $lines,
@@ -81,6 +83,7 @@ final readonly class OrderView
             $order,
             StatusBadge::tone($order->status),
             $destination->address($order),
+            $destination->billing($order),
             $zone,
             self::tracking($order),
             $lines,

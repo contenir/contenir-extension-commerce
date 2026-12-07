@@ -15,6 +15,7 @@ use Contenir\Extension\Commerce\Persistence\ServiceNotFoundException;
 use Contenir\Extension\Commerce\Tests\Trait\CommerceHostTrait;
 use LogicException;
 use Override;
+use PhpDb\Adapter\AdapterInterface;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -105,6 +106,7 @@ final class CommerceContainerTest extends TestCase
     private function container(): CommerceContainer
     {
         return new CommerceContainer([
+            AdapterInterface::class        => $this->database,
             EntityManager::class           => new EntityManager($this->database),
             PaymentGatewayInterface::class => new UnconfiguredGateway(),
         ]);

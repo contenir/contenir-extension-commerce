@@ -27,6 +27,15 @@ final class DestinationTest extends TestCase
     }
 
     #[Test]
+    public function hasNoBillingAddressUnlessTheBuyerGaveOne(): void
+    {
+        static::assertSame(
+            [],
+            (new Destination())->billing(OrderFactory::shipped('AU', ['billingName' => 'Accounts'])),
+        );
+    }
+
+    #[Test]
     public function listsTheAddressALineEachWithTheCountryOverseas(): void
     {
         $home     = OrderFactory::shipped('AU', ['deliveryAddress2' => 'Unit 4']);
@@ -38,6 +47,29 @@ final class DestinationTest extends TestCase
                 ['Alex Buyer', '1 Sample Street', 'Exampleton EX1 1AA', 'United Kingdom'],
             ],
             [(new Destination())->address($home), (new Destination())->address($overseas)],
+        );
+    }
+
+    #[Test]
+    public function listsTheBillingAddressALineEachWithTheCountryAbroad(): void
+    {
+        $billing = [
+            'billingName'     => 'Accounts',
+            'billingAddress1' => '2 Example Road',
+            'billingSuburb'   => 'Carlton',
+            'billingState'    => 'VIC',
+            'billingPostcode' => '3053',
+        ];
+
+        static::assertSame(
+            [
+                ['Accounts', '2 Example Road', 'Carlton VIC 3053'],
+                ['Accounts', '2 Example Road', 'Carlton VIC 3053', 'New Zealand'],
+            ],
+            [
+                (new Destination())->billing(OrderFactory::order($billing + ['billingCountry' => 'AU'])),
+                (new Destination())->billing(OrderFactory::order($billing + ['billingCountry' => 'NZ'])),
+            ],
         );
     }
 

@@ -6,7 +6,8 @@
  * primary button. The main column has Customer, Delivery and Billing as three cards of a row, the
  * items with their totals, and what the buyer wrote; the sidebar has Payment, then the timeline,
  * newest first. Mark dispatched, Refund… and Cancel… open right-hand sheets; the other steps post
- * at once. Every step posts to order-action with the handler token. Empty values read "Not set".
+ * at once. Every step posts to order-action with the handler token. Empty values read "Not set";
+ * a shipped order with no billing address of its own is billed to its delivery address.
  *
  * @var array{
  *     view: \Contenir\Extension\Commerce\Order\OrderView,
@@ -111,7 +112,7 @@ $immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?Or
                                     <h2 class="card__title">Billing</h2>
                                 </div>
                                 <div class="card__content stack stack--md">
-                                    <?= $item('Invoice to', $notSet) ?>
+                                    <?= $item('Invoice to', [] === $screen->billing && [] !== $screen->address ? '<span class="text--muted">Same as delivery</span>' : $lines($screen->billing)) ?>
 
                                 </div>
                             </section>
@@ -180,7 +181,7 @@ $immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?Or
                                     </div>
                                     <div class="datalist__item">
                                         <dt class="datalist__label">Newsletter</dt>
-                                        <dd class="datalist__value"><?= $notSet ?></dd>
+                                        <dd class="datalist__value"><?= $order->newsletterOptIn ? 'Yes' : 'No' ?></dd>
                                     </div>
                                 </dl>
                             </div>
