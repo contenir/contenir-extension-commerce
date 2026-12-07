@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Contenir\Extension\Commerce\Tests\Unit;
 
+use Contenir\Extension\Api\Event\Record\RecordPreSave;
+use Contenir\Extension\Api\Event\Record\RecordSave;
+use Contenir\Extension\Api\Field\FieldTypeDeclaration;
 use Contenir\Extension\Api\Handler\HandlerDeclaration;
 use Contenir\Extension\Api\Handler\Privilege;
+use Contenir\Extension\Api\Listener\ListenerDeclaration;
 use Contenir\Extension\Api\Module\Component;
 use Contenir\Extension\Api\Registry;
 use Contenir\Extension\Commerce\Admin\OrderActionHandler;
@@ -16,10 +20,15 @@ use Contenir\Extension\Commerce\Admin\RatesHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
 use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Contenir\Extension\Commerce\CommerceExtension;
+use Contenir\Extension\Commerce\Listener\CheckVariants;
+use Contenir\Extension\Commerce\Listener\SaveVariants;
+use Contenir\Extension\Commerce\Variant\VariantsBlock;
+use Contenir\Extension\Commerce\Variant\VariantsField;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
 use function dirname;
 
 #[Group('unit')]
@@ -71,6 +80,7 @@ final class CommerceExtensionTest extends TestCase
                 [
                     new Component('[data-country-filter]', 'js/CountryFilter.js'),
                     new Component('[data-rate-grid-add]', 'js/RateGrid.js'),
+                    new Component('[data-commerce-variants]', 'js/Variants.js'),
                 ],
             ],
             [
@@ -80,6 +90,41 @@ final class CommerceExtensionTest extends TestCase
                 $registration->module->assets,
                 $registration->handlers,
                 $registration->module->components,
+            ],
+        );
+    }
+
+    #[Test]
+    public function declaresTheVariantsFieldTypeWithItsBlockAndListeners(): void
+    {
+        $registry = new Registry(CommerceExtension::HANDLE);
+        (new CommerceExtension())->register($registry);
+        $registration = $registry->registration();
+
+        static::assertEquals(
+            [
+                ['commerce:variants' => new FieldTypeDeclaration(
+                    'commerce:variants',
+                    'variants',
+                    VariantsField::class,
+                )],
+                VariantsBlock::class,
+                [
+                    [CheckVariants::NAME, RecordPreSave::class, CheckVariants::class],
+                    [SaveVariants::NAME,  RecordSave::class,    SaveVariants::class],
+                ],
+            ],
+            [
+                $registration->fieldTypes,
+                $registration->sectionBlock,
+                array_map(
+                    static fn(ListenerDeclaration $listener): array => [
+                        $listener->name,
+                        $listener->event,
+                        $listener->listener,
+                    ],
+                    $registration->listeners,
+                ),
             ],
         );
     }
