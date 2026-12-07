@@ -127,13 +127,14 @@ final readonly class RateTable
             return;
         }
 
-        $now                   = $this->clock->now();
-        $rate                  ??= $this->commerce->rates->newEntity();
+        $rate ??= $this->commerce->rates->newEntity();
+
         $rate->shippingClassId = $class;
         $rate->shippingZoneId  = $zone;
-        [$rate->firstItem, $rate->eachAdditional] = $prices;
-        $rate->updated = $now;
-        $rate->created ??= $now;
+        $rate->firstItem       = $prices[0];
+        $rate->eachAdditional  = $prices[1];
+        $rate->updated         = $this->clock->now();
+        $rate->created         ??= $rate->updated;
         $this->commerce->em->save($rate);
     }
 }
