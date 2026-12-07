@@ -24,7 +24,7 @@ with the dashboard's markup:
 | Handler | Screen | Needs |
 | --- | --- | --- |
 | `orders` | The orders: a pill for each group of statuses with its count (Active, the default: paid, processing or awaiting pickup; Completed: dispatched, delivered or collected; Refunded & cancelled; All), a search by reference, name or email, and the group's orders newest first, 50 a page. A row shows the buyer and their email, up to three items and how many more, where it goes, when it was placed, its status and its total, and has no actions: its reference opens the order. | View |
-| `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
+| `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with any voucher's discount and the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
 | `order-action` | The steps the order screen posts: Mark processing, Mark dispatched (carrier and tracking number, in a sheet), Mark delivered, Mark collected, Refund (an amount, in a sheet) and Cancel (in a sheet), each offered only when the order's status allows it | Update |
 | `zones` | The shipping zones in display order, each with how many countries it covers (and the first few) and how many classes have a rate there; Add starts a new zone | View |
 | `zone` | A zone (`zone=<id>`, or none for a new one), as a record screen: its name and a checklist of every country with a search above it. A country another zone holds shows that zone and can't be ticked. The sidebar names the classes with no rate there. Saving posts back to it | View to read, Update to save |
@@ -63,16 +63,16 @@ The timeline is read from what an order records: when it was placed, paid, dispa
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
 partial refund, so those don't show in it. The home country, whose orders are listed without their country, is
 Australia. Billing shows the billing address the buyer gave, or "Same as delivery" for a shipped order without one, and
-the buyer's newsletter choice reads Yes or No.
+the buyer's newsletter choice reads Yes or No. A discount shows between the items and shipping, with the code of the
+voucher that gave it.
 
 ## Requirements
 
 - PHP 8.3, 8.4 or 8.5, with intl
 - A CMS that hosts contenir/contenir-extension-api 0.9.7 or later and lends add-ons the site's database
-- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, billing
-  address and newsletter opt-in. They are not in a tagged release yet. Until contenir/contenir-commerce#27 is merged
-  this package requires that branch as `dev-feat/billing-newsletter as 2.0.x-dev`; it goes back to `2.0.x-dev`
-  (contenir-commerce's `main`) then, and becomes `^2.0` once contenir-commerce is tagged
+- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, vouchers,
+  billing address and newsletter opt-in. They are not in a tagged release yet, so this package requires
+  `2.0.x-dev` (contenir-commerce's `main`); it becomes `^2.0` once contenir-commerce is tagged
 
 ## Development
 

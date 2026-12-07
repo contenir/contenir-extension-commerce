@@ -33,6 +33,20 @@ final class OrderViewTest extends TestCase
     }
 
     /**
+     * @return array<string, array{int, ?string, string}>
+     */
+    public static function discountProvider(): array
+    {
+        return [
+            'a voucher'                => [1_500, 'SUMMER15', 'Discount · SUMMER15'],
+            'a discount with no code'  => [1_500, null, 'Discount'],
+            'a discount, code emptied' => [1, '', 'Discount'],
+            'no discount'              => [0, null, ''],
+            'a code that took nothing' => [0, 'SUMMER15', ''],
+        ];
+    }
+
+    /**
      * @return array<string, array{string, int, string}>
      */
     public static function taxProvider(): array
@@ -122,6 +136,16 @@ final class OrderViewTest extends TestCase
                 [$view->timeline[0]->title],
                 $view->actions->primary,
             ],
+        );
+    }
+
+    #[Test]
+    #[DataProvider('discountProvider')]
+    public function namesTheDiscountWithItsVoucher(int $discount, ?string $code, string $label): void
+    {
+        static::assertSame(
+            $label,
+            OrderView::discount(OrderFactory::order(['discount' => $discount, 'voucherCode' => $code])),
         );
     }
 

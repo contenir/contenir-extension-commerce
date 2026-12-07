@@ -15,8 +15,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   delivery locality, date, status and total, newest first, 50 a page. Pending orders are never shown.
 - The order screen (`order`), to Contenir's record-screen standards: the reference with its status badge in a sticky
   header with Back, an Actions menu and the next step; Customer, Delivery (with the shipping zone and tracking) and
-  Billing cards, the items and totals with the GST included, and the buyer's note; Payment and the timeline in the
-  sidebar.
+  Billing cards, the items and totals with any voucher's discount and the GST included, and the buyer's note and
+  newsletter choice; Payment and the timeline in the sidebar.
 - The order's steps (`order-action`) through contenir-commerce's `FulfilmentService`: Mark processing, Mark
   dispatched with a carrier and tracking number, Mark delivered, Mark collected, Refund (in part or in full) and
   Cancel, each offered only when the status allows it. Refunds go through the payment gateway the host lends.
@@ -34,5 +34,6 @@ adheres to [Semantic Versioning](https://semver.org/).
 - A voucher's screen (`voucher`): its code, Amount or Percentage and how much, minimum spend, use limit and first and
   last days, checked as contenir-commerce's `VoucherRules` check them, with a code another voucher has refused; its
   status and use beside them. Saving never changes how many times it has been used.
-- Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, until it is tagged, and
-  contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base select.
+- Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, vouchers, billing address and newsletter
+  opt-in, until it is tagged, and contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base
+  select.
