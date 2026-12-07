@@ -28,9 +28,11 @@ final class VoucherFormTest extends TestCase
     public static function validProvider(): array
     {
         return [
-            'an amount'        => [['code' => 'A', 'amount' => '0.01']],
-            'all of 100%'      => [['code' => 'A', 'type' => 'percentage', 'amount' => '100']],
-            'a one-day window' => [['code' => 'A', 'amount' => '5', 'starts' => '2027-02-01', 'ends' => '2027-02-01']],
+            'an amount'          => [['code' => 'A', 'amount' => '0.01']],
+            'all of 100%'        => [['code' => 'A', 'type' => 'percentage', 'amount' => '100']],
+            'a one-day window'   => [
+                ['code' => 'A', 'amount' => '5', 'starts' => '2027-02-01', 'ends' => '2027-02-01'],
+            ],
             'a limit and a min.' => [['code' => 'A', 'amount' => '5', 'limit' => '1', 'minimum' => '0']],
         ];
     }

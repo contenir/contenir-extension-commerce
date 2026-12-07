@@ -60,19 +60,28 @@ final readonly class ZoneForm
         $name      = is_string($posted['name'] ?? null) ? trim($posted['name']) : '';
         $ticked    = is_array($posted['countries'] ?? null) ? $posted['countries'] : [];
         $countries = array_values(array_unique(array_filter($ticked, is_string(...))));
-        $problems  = array_filter(array_map(
-            static fn(string $code): ?string => match (true) {
-                ! array_key_exists($code, $known) => sprintf('%s is not a country on the list.', $code),
-                array_key_exists($code, $taken) => sprintf('%s is in %s already.', $known[$code], $taken[$code]),
-                default => null,
-            },
-            $countries,
-        ));
+        $problem   = static fn(string $code): ?string => self::countryProblem($code, $known, $taken);
+        $problems  = array_filter(array_map($problem, $countries));
 
         return new self($name, $countries, array_filter([
             'name'      => Name::problem($name, 'Name the zone.'),
             'countries' => [] === $problems ? null : implode(' ', $problems),
         ]));
+    }
+
+    /**
+     * What is wrong with a ticked country, or null when nothing is.
+     *
+     * @param array<string, string> $known Each country's name, by its code
+     * @param array<string, string> $taken The zone each country is in, by its code
+     */
+    private static function countryProblem(string $code, array $known, array $taken): ?string
+    {
+        return match (true) {
+            ! array_key_exists($code, $known) => sprintf('%s is not a country on the list.', $code),
+            array_key_exists($code, $taken) => sprintf('%s is in %s already.', $known[$code], $taken[$code]),
+            default => null,
+        };
     }
 
     public function isValid(): bool

@@ -71,17 +71,20 @@ final class VoucherCheckTest extends TestCase
                     'minimum' => 'Enter the minimum spend in dollars and cents, or leave it blank for none.',
                 ],
             ],
-            'a limit of none' => [['limit' => '0'] + $fine, ['limit' => 'Choose how many times the code can be used.']],
-            'a limit, not a number'  => [
+            'a limit of none'          => [
+                ['limit' => '0'] + $fine,
+                ['limit' => 'Choose how many times the code can be used.'],
+            ],
+            'a limit, not a number'    => [
                 ['limit' => 'many'] + $fine,
                 ['limit' => 'Choose how many times the code can be used.'],
             ],
-            'a first day, not a day' => [
+            'a first day, not a day'   => [
                 ['starts' => '2027-02-30'] + $fine,
                 ['starts' => 'Enter the first day as a date.'],
             ],
-            'a last day, not a day'  => [['ends' => 'March'] + $fine, ['ends' => 'Enter the last day as a date.']],
-            'ending before starting' => [
+            'a last day, not a day'    => [['ends' => 'March'] + $fine, ['ends' => 'Enter the last day as a date.']],
+            'ending before starting'   => [
                 ['starts' => '2027-02-02', 'ends' => '2027-02-01'] + $fine,
                 [
                     'ends' => 'End on or after the first day.',

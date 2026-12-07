@@ -31,7 +31,10 @@ final class VoucherTermsTest extends TestCase
                 '$50.00 off items, min. $500.00',
             ],
             'a percentage'          => [VoucherFactory::make(VoucherDiscountType::Percentage, 1_000), '10% off items'],
-            'a part percentage' => [VoucherFactory::make(VoucherDiscountType::Percentage, 1_250), '12.5% off items'],
+            'a part percentage'     => [
+                VoucherFactory::make(VoucherDiscountType::Percentage, 1_250),
+                '12.5% off items',
+            ],
         ];
     }
 
