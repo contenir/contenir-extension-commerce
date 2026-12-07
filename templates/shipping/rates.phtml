@@ -5,7 +5,8 @@
  * for each zone, the first-item and each-additional prices. Both prices blank reads "No rate": the
  * class can't be sent there. The grid moves like a spreadsheet and takes a block pasted from one
  * (the dashboard's EditableTable and TablePaste); the last row is always empty, for a new class, and
- * Add class adds more. Problems show above the grid and on their cells, and nothing is saved.
+ * Add class adds more. Problems show above the grid and on their cells, and nothing is saved. Each saved
+ * class has Delete, which asks first; a class a variant still ships as is refused.
  *
  * @var array{grid: \Contenir\Extension\Commerce\Shipping\RateGrid} $values
  * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
@@ -31,6 +32,8 @@ $row      = static function (RateRow $row) use ($grid, $name, $invalid, $view): 
             $cells .= '<td class="table__cell"><input type="text" inputmode="decimal" class="table__control table__control--number" name="' . $name($class, $which, $id) . '" value="' . $view->escape($row->cell($id)->{$which}) . '" placeholder="No rate" aria-label="' . $view->escape("{$zone->name}, {$label}") . '"' . $error . '></td>';
         }
     }
+
+    $cells .= '<td class="table__cell table__actions">' . (null === $class ? '' : '<button type="button" class="btn btn--ghost btn--icon btn--sm" commandfor="class-delete-' . $class . '" command="show-modal" aria-label="' . $view->escape("Delete {$row->name}") . '">' . $view->icon('trash') . '</button>') . '</td>';
 
     return '<tr class="table__row' . (null === $class ? ' table__row--new' : '') . '">' . $cells . '</tr>';
 };
@@ -88,6 +91,7 @@ $row      = static function (RateRow $row) use ($grid, $name, $invalid, $view): 
                                             <th class="table__head" scope="col"><?= $view->escape($zone->name) ?> <span class="rate-grid__unit text--muted">first</span></th>
                                             <th class="table__head" scope="col"><?= $view->escape($zone->name) ?> <span class="rate-grid__unit text--muted">each extra</span></th>
 <?php endforeach ?>
+                                            <th class="table__head table__actions" scope="col"><span class="sr-only">Actions</span></th>
                                         </tr>
                                     </thead>
                                     <tbody class="table__body" id="rate-rows">
@@ -104,3 +108,24 @@ $row      = static function (RateRow $row) use ($grid, $name, $invalid, $view): 
                     </div>
                 </form>
                 <template id="rate-row"><?= $row(new RateRow(null, '')) ?></template>
+<?php foreach ($grid->rows as $line): ?>
+<?php if (null !== $line->class?->shippingClassId): ?>
+<?php $classId = $line->class->shippingClassId; ?>
+
+                <dialog class="alertdialog" id="class-delete-<?= $classId ?>" role="alertdialog" aria-labelledby="class-delete-<?= $classId ?>-title" aria-describedby="class-delete-<?= $classId ?>-description">
+                    <form class="alertdialog__dialog" method="post" action="<?= $view->escape($view->url('class-delete', ['class' => $classId])) ?>">
+                        <?= $view->token() ?>
+
+                        <div class="alertdialog__header">
+                            <span class="alertdialog__icon alertdialog__icon--destructive"><?= $view->icon('trash') ?></span>
+                            <h2 class="alertdialog__title" id="class-delete-<?= $classId ?>-title">Delete <?= $view->escape($line->class->name) ?>?</h2>
+                            <p class="alertdialog__description" id="class-delete-<?= $classId ?>-description">This removes the class and its rates. A class any variant still ships as isn’t deleted.</p>
+                        </div>
+                        <div class="alertdialog__footer">
+                            <button type="button" class="btn btn--outline" commandfor="class-delete-<?= $classId ?>" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--destructive">Delete class</button>
+                        </div>
+                    </form>
+                </dialog>
+<?php endif ?>
+<?php endforeach ?>
