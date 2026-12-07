@@ -34,13 +34,15 @@ nothing and says why.
 `email_log`, `shipping_zone` and `shipping_zone_country`), which the CMS lends add-ons as `extensions.database.site`.
 The add-on has no tables of its own and ships no migrations: the site creates contenir-commerce's tables.
 
-**Refunds** go through the `Contenir\Commerce\Payment\PaymentGatewayInterface` the host lends, which the site or
-another add-on provides. Without one, refunds, and cancelling a paid order, are refused with a message.
+**Refunds** go through a `Contenir\Commerce\Payment\PaymentGatewayInterface` when the host lends one under that
+name. Without one, the gateway is contenir-commerce's `UnconfiguredGateway`, so refunds, and cancelling a paid order,
+are refused with a message. The CMS lends none yet.
 
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
 partial refund, so those don't show in it. The home country, whose orders are listed without their country, is
-Australia. Billing and the buyer's newsletter choice read "Not set": contenir-commerce doesn't record them yet.
+Australia. Billing and the buyer's newsletter choice read "Not set": the order entity contenir-commerce maps has no
+columns for them.
 
 ## Requirements
 

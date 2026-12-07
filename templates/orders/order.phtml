@@ -211,9 +211,9 @@ $immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?Or
                                 <h2 class="card__title">Timeline</h2>
                             </div>
                             <div class="card__content">
-                                <ol class="timeline timeline--compact">
+                                <div class="timeline timeline--compact">
 <?php foreach ($screen->timeline as $entry): ?>
-                                    <li class="timeline__item">
+                                    <div class="timeline__item">
                                         <span class="timeline__marker timeline__marker--<?= $entry->kind->tone() ?>"><?= $view->icon($entry->kind->icon()) ?></span>
                                         <div class="timeline__content">
                                             <div class="timeline__header">
@@ -224,9 +224,9 @@ $immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?Or
                                             <p class="timeline__description"><?= $view->escape($entry->detail) ?></p>
 <?php endif ?>
                                         </div>
-                                    </li>
+                                    </div>
 <?php endforeach ?>
-                                </ol>
+                                </div>
                             </div>
                         </section>
                     </div>
