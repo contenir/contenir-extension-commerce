@@ -11,9 +11,31 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
+use function array_key_exists;
+
 #[Group('unit')]
 final class PostedVariantTest extends TestCase
 {
+    #[Test]
+    public function leavesASavedVariantsStockAloneWhenStaffDidNotChangeIt(): void
+    {
+        static::assertSame(
+            [false, true],
+            [
+                array_key_exists(
+                    'stock',
+                    (new PostedVariant(4, null, null, 100, 3, stockChanged: false))->values(new VariantsDeclaration()),
+                ),
+                array_key_exists(
+                    'stock',
+                    (new PostedVariant(null, null, null, 100, 3, stockChanged: false))->values(
+                        new VariantsDeclaration(),
+                    ),
+                ),
+            ],
+        );
+    }
+
     #[Test]
     public function writesTheColumnsEveryShopHasAndTheSitesOwnEmptyOnesAsNull(): void
     {
@@ -32,8 +54,8 @@ final class PostedVariantTest extends TestCase
             [
                 'label'             => 'A3',
                 'price'             => 4_950,
-                'stock'             => null,
                 'shipping_class_id' => 2,
+                'stock'             => null,
                 'finish_id'         => 'matte',
                 'note'              => null,
                 'edition'           => null,

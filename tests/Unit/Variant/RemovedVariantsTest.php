@@ -18,10 +18,10 @@ final class RemovedVariantsTest extends TestCase
     public function refusesToRemoveEachVariantAnOrderLineRefersTo(): void
     {
         $stored = [
-            VariantFactory::stored(1, 'Kept', orderLines: 2),
+            VariantFactory::stored(1, 'Kept', orders: 2),
             VariantFactory::stored(2, 'Unordered'),
-            VariantFactory::stored(3, 'Once', orderLines: 1),
-            VariantFactory::stored(4, 'Often', orderLines: 5),
+            VariantFactory::stored(3, 'Once', orders: 1),
+            VariantFactory::stored(4, 'Often', orders: 5),
         ];
 
         static::assertSame(

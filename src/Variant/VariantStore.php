@@ -113,7 +113,7 @@ final readonly class VariantStore
 
     /**
      * The item's variants in display order, with the site's columns the
-     * declaration names and how many order lines refer to each.
+     * declaration names and how many orders each is on.
      *
      * @return list<StoredVariant>
      *
@@ -137,7 +137,7 @@ final readonly class VariantStore
             ->where(['item_id' => $item])
             ->order(['sequence ASC', 'item_variant_id ASC']);
         $rows     = $this->rows->rows($select);
-        $lines    = $this->orderLines(array_values(array_map(Typed::id(...), array_column($rows, 'item_variant_id'))));
+        $lines    = $this->ordersOf(array_values(array_map(Typed::id(...), array_column($rows, 'item_variant_id'))));
         $variants = [];
         foreach ($rows as $row) {
             $variants[] = StoredVariant::of($row, $declaration, $lines);
@@ -152,8 +152,8 @@ final readonly class VariantStore
     }
 
     /**
-     * How many order lines refer to each of the variants, by id, for those
-     * any do.
+     * How many orders each of the variants is on, by id, for those any
+     * order is on.
      *
      * @param list<int> $ids
      *
@@ -161,7 +161,7 @@ final readonly class VariantStore
      *
      * @throws SqlRuntimeException When the query can't be run.
      */
-    private function orderLines(array $ids): array
+    private function ordersOf(array $ids): array
     {
         if ([] === $ids) {
             return [];
@@ -170,7 +170,7 @@ final readonly class VariantStore
         $select = $this->rows
             ->sql
             ->select(self::ORDER_LINES)
-            ->columns(['item_variant_id', 'lines' => new Expression('COUNT(*)')])
+            ->columns(['item_variant_id', 'lines' => new Expression('COUNT(DISTINCT order_id)')])
             ->where(['item_variant_id' => $ids])
             ->group('item_variant_id');
 

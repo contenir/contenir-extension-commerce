@@ -25,14 +25,14 @@ final class RemovedVariants
         $kept     = $posted->ids();
         $problems = [];
         foreach ($stored as $variant) {
-            if (0 === $variant->orderLines || in_array($variant->id, $kept, strict: true)) {
+            if (0 === $variant->orders || in_array($variant->id, $kept, strict: true)) {
                 continue;
             }
 
             $problems[] = sprintf(
                 '%s is on %s, so it can’t be removed. Set its stock to 0 to stop selling it instead.',
                 $variant->name(),
-                1 === $variant->orderLines ? 'an order' : "{$variant->orderLines} orders",
+                1 === $variant->orders ? 'an order' : "{$variant->orders} orders",
             );
         }
 

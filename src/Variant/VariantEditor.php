@@ -57,7 +57,7 @@ final readonly class VariantEditor
     /**
      * What the table starts from for a record, given its values: the site's
      * columns with their choices, the shipping classes, and the record's
-     * variants with how many order lines refer to each.
+     * variants with how many orders each is on.
      *
      * @param array<string, mixed> $record
      *

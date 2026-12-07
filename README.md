@@ -66,7 +66,7 @@ variants keep the table's order, so a site's product page can preselect the firs
 
 ```json
 "fields": {
-    "variants": { "type": "commerce:variants", "title": "Variants" }
+    "variants": { "label": "Variants", "type": "commerce:variants" }
 },
 "extensions": {
     "commerce": {
@@ -92,7 +92,9 @@ The block binds the add-on's two listeners to the field, as if the site had writ
 (`RecordPreSave`), which holds the save with each problem on the field, and `save-variants` (`RecordSave`), which
 writes the variants inside the record's save, on its transaction, so the record and its variants are saved together or
 not at all. A record with variants and no item gets one, listed. The field's value isn't one of the record's columns: an
-empty value, as a form posts without the add-on's script, leaves the variants as they are. A variant any order line
+empty value, as a form posts when the table wasn't edited, leaves the variants as they are. A saved variant's stock is
+written only when staff changed it from what the table was loaded with, so a sale made while the form was open isn't
+undone. A variant any order line
 refers to can't be removed; contenir-commerce has no way to hide one, so the form says to set its stock to 0 to stop
 selling it instead. The table is drawn by `js/Variants.js` as a `.table--editable` with `data-table-reorder`, so the
 dashboard's `EditableTable` moves through it like a spreadsheet and its `TableReorder` drags its rows, where the host

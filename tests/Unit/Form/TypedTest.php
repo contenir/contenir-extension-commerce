@@ -14,6 +14,19 @@ use PHPUnit\Framework\TestCase;
 final class TypedTest extends TestCase
 {
     /**
+     * @return array<string, array{mixed, string, bool}>
+     */
+    public static function changedProvider(): array
+    {
+        return [
+            'nothing to say what it was' => [null, '3', true],
+            'the same'                   => [' 3', '3', false],
+            'different'                  => ['3', '2', true],
+            'emptied'                    => ['3', '', true],
+        ];
+    }
+
+    /**
      * @return array<string, array{mixed, int}>
      */
     public static function idProvider(): array
@@ -70,6 +83,15 @@ final class TypedTest extends TestCase
     }
 
     #[Test]
+    public function readsAMapsValuesAsText(): void
+    {
+        static::assertSame(
+            [['finish_id' => 'matte', '3' => '12'], []],
+            [Typed::texts(['finish_id' => ' matte ', 3 => 12]), Typed::texts('not a map')],
+        );
+    }
+
+    #[Test]
     #[DataProvider('idProvider')]
     public function readsAnIdAsTheDatabaseGivesIt(mixed $value, int $expected): void
     {
@@ -101,5 +123,12 @@ final class TypedTest extends TestCase
     public function readsEmptyTextAsNone(): void
     {
         static::assertSame([null, 'A3'], [Typed::optional(''), Typed::optional('A3')]);
+    }
+
+    #[Test]
+    #[DataProvider('changedProvider')]
+    public function saysWhetherTextChangedFromWhatItWasLoadedAs(mixed $was, string $now, bool $changed): void
+    {
+        static::assertSame($changed, Typed::changed($was, $now));
     }
 }

@@ -5,10 +5,13 @@
  * variant as sold), and a remove button. Add variant puts an empty row at the end. The table carries
  * the dashboard's table--editable and data-table-reorder, so its EditableTable and TableReorder move
  * through it and reorder it where the host enhances markup added after the page loads; without them the
- * rows still add, remove and save. Every change writes the rows back into the textarea as JSON, which
- * the add-on reads when the record is saved. The table starts from the data-control the host writes,
- * or from the textarea's own value when the form comes back with a problem, so nothing typed is lost.
- * A variant on an order can't be removed: its remove button says why.
+ * rows still add, remove and save. Each edit writes the rows back into the textarea as JSON, which the
+ * add-on reads when the record is saved; a form saved with no edit to the table posts nothing, which
+ * leaves the variants as they are. Each saved row also posts the stock it was loaded with, so a sale
+ * made meanwhile isn't undone unless the stock itself was changed. The table starts from the
+ * data-control the host writes, or from the textarea's own value when the form comes back with a
+ * problem, so nothing typed is lost; without data-control there is nothing to start from, so no table is
+ * drawn. A variant on an order can't be removed: its remove button says why.
  */
 const GRIP = 'M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0';
 const TRASH = 'M4 7l16 0M10 11l0 6M14 11l0 6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3';
@@ -84,15 +87,23 @@ export default class Variants {
         }
 
         const data = parse(control.dataset.control || '{}', {});
-        if (data.problem) {
-            control.before(element('p', { class: 'text--muted' }, [data.problem]));
+        if (data.problem || !Array.isArray(data.variants)) {
+            const note = element('p', { class: 'text--muted' }, [data.problem || 'The variants can’t be edited here.']);
+            control.hidden = true;
+            control.after(note);
+            this.elements.set(control, {
+                cleanup: () => {
+                    note.remove();
+                    control.hidden = false;
+                },
+            });
 
             return;
         }
 
         const columns = Array.isArray(data.columns) ? data.columns : [];
         const classes = Array.isArray(data.classes) ? data.classes : [];
-        const stored = Array.isArray(data.variants) ? data.variants : [];
+        const stored = data.variants;
         const orders = new Map(stored.map((variant) => [variant.id, variant.orders || 0]));
         const posted = control.value.trim() === '' ? null : parse(control.value, null);
         const rows = Array.isArray(posted) ? posted : stored;
@@ -161,10 +172,8 @@ export default class Variants {
         table.addEventListener('input', onChange);
         table.addEventListener('change', onChange);
         table.addEventListener('table:reorder', write);
-        control.form?.addEventListener('submit', write);
         control.hidden = true;
         control.after(wrapper);
-        write();
 
         this.elements.set(control, {
             cleanup: () => {
@@ -173,7 +182,6 @@ export default class Variants {
                 table.removeEventListener('input', onChange);
                 table.removeEventListener('change', onChange);
                 table.removeEventListener('table:reorder', write);
-                control.form?.removeEventListener('submit', write);
                 wrapper.remove();
                 control.hidden = false;
             },
@@ -194,7 +202,13 @@ export default class Variants {
             disabled: orders > 0,
         }, [icon(TRASH)]);
 
-        return element('tr', { class: `table__row${variant.id ? '' : ' table__row--new'}`, 'data-variant-id': variant.id || '' }, [
+        const was = variant.id ? String(variant.stockWas ?? variant.stock ?? '') : null;
+
+        return element('tr', {
+            class: `table__row${variant.id ? '' : ' table__row--new'}`,
+            'data-variant-id': variant.id || '',
+            'data-stock-was': was,
+        }, [
             element('td', { class: 'table__cell table__handle' }, [
                 element('button', { type: 'button', class: 'btn btn--ghost btn--icon', 'aria-label': 'Drag to reorder' }, [icon(GRIP)]),
             ]),
@@ -229,6 +243,9 @@ export default class Variants {
 
     read(row) {
         const variant = { id: Number(row.dataset.variantId) || null, columns: {} };
+        if (row.dataset.stockWas !== undefined) {
+            variant.stockWas = row.dataset.stockWas;
+        }
         row.querySelectorAll('[data-column]').forEach((control) => {
             const name = control.dataset.column;
             if (name.startsWith('columns.')) {

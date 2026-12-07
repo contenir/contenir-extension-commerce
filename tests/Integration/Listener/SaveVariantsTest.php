@@ -175,6 +175,21 @@ final class SaveVariantsTest extends TestCase
     }
 
     #[Test]
+    public function keepsTheStockASaleChangedWhileTheFormWasOpen(): void
+    {
+        $item = $this->addItem(7);
+        $sold = $this->addVariant($item, 'Sold meanwhile', 0, ['stock' => 2]);
+        $set  = $this->addVariant($item, 'Restocked', 1, ['stock' => 2]);
+
+        $this->host->save(self::PRODUCTS, 7, ['variants' => self::posted([
+            ['id' => $sold, 'label' => 'Sold meanwhile', 'price' => '1', 'stock' => '3', 'stockWas' => '3'],
+            ['id' => $set, 'label' => 'Restocked', 'price' => '1', 'stock' => '10', 'stockWas' => '3'],
+        ])]);
+
+        static::assertSame([2, 10], array_column($this->storedVariants($item), 'stock'));
+    }
+
+    #[Test]
     public function leavesTheVariantsAsTheyAreWhenTheFormPostsNoTable(): void
     {
         $item = $this->addItem(7);

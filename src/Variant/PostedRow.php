@@ -13,7 +13,8 @@ use function sprintf;
 
 /**
  * One row of the Variants table as the component posts it, read into a
- * PostedVariant, or what is wrong with it: an id or columns that can't be
+ * PostedVariant, noting whether its stock differs from the stock it was
+ * loaded with, or what is wrong with it: an id or columns that can't be
  * read, a shipping class that isn't a number, a price that isn't an amount,
  * a stock that isn't a whole number, or a label too long for its column.
  */
@@ -49,25 +50,9 @@ final class PostedRow
                 Typed::whole($class),
                 $price,
                 Typed::whole($stock),
-                self::columns($row['columns'] ?? []),
+                Typed::texts($row['columns'] ?? []),
+                Typed::changed($row['stockWas'] ?? null, $stock),
             ),
         };
-    }
-
-    /**
-     * The site's columns as typed, by name.
-     *
-     * @return array<string, string>
-     *
-     * @mago-expect analysis:mixed-assignment A decoded row is untyped; each value is read as text.
-     */
-    private static function columns(mixed $columns): array
-    {
-        $read = [];
-        foreach (is_array($columns) ? $columns : [] as $name => $value) {
-            $read[(string) $name] = Typed::text($value);
-        }
-
-        return $read;
     }
 }

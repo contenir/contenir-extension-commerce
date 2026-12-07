@@ -14,9 +14,9 @@ final class VariantFactory
     public static function stored(
         int $id,
         ?string $label = null,
-        int $orderLines = 0,
+        int $orders = 0,
         ?string $sku = null,
     ): StoredVariant {
-        return new StoredVariant($id, $label, $sku, null, 4_950, null, [], $orderLines);
+        return new StoredVariant($id, $label, $sku, null, 4_950, null, [], $orders);
     }
 }

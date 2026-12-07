@@ -9,14 +9,14 @@ use Contenir\Extension\Commerce\Form\Typed;
 
 /**
  * A variant as the site's database holds it, with the site's own columns the
- * section's block names, and how many order lines refer to it.
+ * section's block names, and how many orders it is on.
  */
 final readonly class StoredVariant
 {
     /**
      * @param array<string, string> $columns By column name
      *
-     * @mago-expect lint:excessive-parameter-list One parameter for each column the table shows, and the order lines.
+     * @mago-expect lint:excessive-parameter-list One parameter for each column the table shows, and its orders.
      */
     public function __construct(
         public int $id,
@@ -26,14 +26,14 @@ final readonly class StoredVariant
         public int $price,
         public ?int $stock,
         public array $columns = [],
-        public int $orderLines = 0,
+        public int $orders = 0,
     ) {}
 
     /**
      * A variant's row as the database gives it.
      *
      * @param array<array-key, mixed> $row
-     * @param array<int, int>         $lines How many order lines refer to each variant, by id
+     * @param array<int, int>         $lines How many orders each variant is on, by id
      */
     public static function of(array $row, VariantsDeclaration $declaration, array $lines): self
     {
@@ -77,7 +77,7 @@ final readonly class StoredVariant
             'price'         => Decimal::format($this->price, places: 2),
             'stock'         => null === $this->stock ? '' : (string) $this->stock,
             'columns'       => $this->columns,
-            'orders'        => $this->orderLines,
+            'orders'        => $this->orders,
         ];
     }
 }

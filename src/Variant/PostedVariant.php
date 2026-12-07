@@ -7,7 +7,10 @@ namespace Contenir\Extension\Commerce\Variant;
 /**
  * One row of the Variants table as staff posted it, read: the variant it
  * edits (none for a new one), its label, shipping class, price including GST
- * in cents, stock (null when it isn't counted) and the site's own columns.
+ * in cents, stock (null when it isn't counted) and the site's own columns,
+ * and whether staff changed the stock from what the table was loaded with:
+ * a saved variant's unchanged stock isn't written, so a sale made while the
+ * form was open isn't undone.
  */
 final readonly class PostedVariant
 {
@@ -25,6 +28,7 @@ final readonly class PostedVariant
         public int $price,
         public ?int $stock,
         public array $columns = [],
+        public bool $stockChanged = true,
     ) {}
 
     /**
@@ -46,9 +50,12 @@ final readonly class PostedVariant
         $values = [
             'label'             => $this->label,
             'price'             => $this->price,
-            'stock'             => $this->stock,
             'shipping_class_id' => $this->shippingClass,
         ];
+        if (null === $this->id || $this->stockChanged) {
+            $values['stock'] = $this->stock;
+        }
+
         foreach ($declaration->columns as $column) {
             $values[$column->name] = '' === $this->column($column->name) ? null : $this->column($column->name);
         }
