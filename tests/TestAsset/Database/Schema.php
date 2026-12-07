@@ -41,6 +41,17 @@ final class Schema
                 shipping_zone_country_id INTEGER PRIMARY KEY AUTOINCREMENT, shipping_zone_id INTEGER NOT NULL,
                 country_code TEXT NOT NULL UNIQUE
             )',
+            'CREATE TABLE shipping_class (
+                shipping_class_id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, weight INTEGER,
+                height INTEGER, width INTEGER, depth INTEGER, sequence INTEGER NOT NULL DEFAULT 0, created TEXT,
+                updated TEXT
+            )',
+            'CREATE TABLE shipping_rate (
+                shipping_rate_id INTEGER PRIMARY KEY AUTOINCREMENT, shipping_class_id INTEGER NOT NULL,
+                shipping_zone_id INTEGER NOT NULL, first_item INTEGER NOT NULL DEFAULT 0,
+                each_additional INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT,
+                UNIQUE (shipping_class_id, shipping_zone_id)
+            )',
             'CREATE TABLE email_log (
                 email_log_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, recipient TEXT NOT NULL,
                 subject TEXT NOT NULL, message_class TEXT, status TEXT NOT NULL, error TEXT, created TEXT

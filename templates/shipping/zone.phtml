@@ -1,0 +1,87 @@
+<?php
+/**
+ * A zone's record screen: Update Zone (or Add Zone) in a sticky header with Cancel and Save, the zone's
+ * name and its countries as a checklist with a search above it, every country in alphabetical order; a
+ * country another zone holds shows that zone and can't be ticked. The sidebar says which classes have no
+ * rate here, with a link to Classes and rates. Problems show under their field.
+ *
+ * @var array{
+ *     zone: \Contenir\Commerce\Model\Entity\ShippingZoneEntity,
+ *     form: \Contenir\Extension\Commerce\Shipping\ZoneForm,
+ *     known: array<string, string>,
+ *     taken: array<string, string>,
+ *     unrated: list<string>
+ * } $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+$zone    = $values['zone'];
+$form    = $values['form'];
+$unrated = $values['unrated'];
+$id      = $zone->shippingZoneId;
+$query   = null === $id ? [] : ['zone' => $id];
+$ticked  = count($form->countries);
+?>
+                <div class="pageheader pageheader--row pageheader--sticky">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title"><?= null === $id ? 'Add Zone' : 'Update Zone' ?></h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <a class="btn btn--ghost" href="<?= $view->escape($view->url('zones')) ?>"><?= $view->icon('x') ?><span>Cancel</span></a>
+                        <button type="submit" form="zone-form" class="btn btn--primary"><?= $view->icon('check') ?><span>Save</span></button>
+                    </div>
+                </div>
+
+                <form id="zone-form" method="post" action="<?= $view->escape($view->url('zone', $query)) ?>">
+                    <?= $view->token() ?>
+
+                    <div class="grid grid--2-1 grid--start record-layout">
+                        <div class="record-layout__main record-layout__stack">
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Zone</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <div class="form__field<?= isset($form->errors['name']) ? ' form__field--error' : '' ?>">
+                                        <label class="form__label" for="zone-name">Name</label>
+                                        <input type="text" id="zone-name" name="name" class="input form__control" value="<?= $view->escape($form->name) ?>" maxlength="255" required<?php if (isset($form->errors['name'])): ?> aria-invalid="true" aria-describedby="zone-name-error"<?php endif ?>>
+<?php if (isset($form->errors['name'])): ?>
+                                        <p class="form__error" id="zone-name-error"><?= $view->escape($form->errors['name']) ?></p>
+<?php endif ?>
+                                    </div>
+                                    <fieldset class="form__field<?= isset($form->errors['countries']) ? ' form__field--error' : '' ?>">
+                                        <legend class="form__label">Countries</legend>
+                                        <input type="search" class="input form__control" placeholder="Find a country" aria-label="Find a country" aria-controls="zone-countries" data-country-filter>
+                                        <div class="zone-countries" id="zone-countries">
+<?php foreach ($values['known'] as $code => $name): ?>
+<?php $other = $values['taken'][$code] ?? null; $checked = in_array($code, $form->countries, true); ?>
+                                            <label class="checkbox<?= null === $other || $checked ? '' : ' checkbox--disabled' ?>" data-country="<?= $view->escape(mb_strtolower($name)) ?>"><input type="checkbox" class="checkbox__input" name="countries[]" value="<?= $view->escape($code) ?>"<?= $checked ? ' checked' : '' ?><?= null === $other || $checked ? '' : ' disabled' ?>><span class="checkbox__label"><?= $view->escape($name) ?><?php if (null !== $other): ?> <span class="text--muted">· <?= $view->escape($other) ?></span><?php endif ?></span></label>
+<?php endforeach ?>
+                                        </div>
+<?php if (isset($form->errors['countries'])): ?>
+                                        <p class="form__error"><?= $view->escape($form->errors['countries']) ?></p>
+<?php endif ?>
+                                        <p class="form__description"><span data-country-count><?= $ticked ?> <?= 1 === $ticked ? 'country' : 'countries' ?></span> selected. A country already in another zone shows that zone and can’t be ticked here.</p>
+                                    </fieldset>
+                                </div>
+                            </section>
+                        </div>
+
+                        <div class="record-layout__aside record-layout__stack">
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Rates</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+<?php if (null === $id): ?>
+                                    <p>Save the zone, then give its classes rates in Classes and rates. A class with no rate here can’t be sent here.</p>
+<?php elseif ([] === $unrated): ?>
+                                    <p>Every class has a rate in this zone.</p>
+<?php else: ?>
+                                    <p><?= $view->escape(implode(', ', $unrated)) ?> <?= 1 === count($unrated) ? 'has' : 'have' ?> no rate here, so a cart holding <?= 1 === count($unrated) ? 'it' : 'any of them' ?> can’t be sent here.</p>
+<?php endif ?>
+                                    <a class="btn btn--outline btn--sm" href="<?= $view->escape($view->url('rates')) ?>"><?= $view->icon('table') ?><span>Edit rates</span></a>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </form>

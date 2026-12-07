@@ -1,0 +1,106 @@
+<?php
+/**
+ * Shipping › Classes and rates: its title with Add class and Save, how a cart is charged, then one
+ * editable grid with a row for each shipping class (its name and weight in kilograms) and two columns
+ * for each zone, the first-item and each-additional prices. Both prices blank reads "No rate": the
+ * class can't be sent there. The grid moves like a spreadsheet and takes a block pasted from one
+ * (the dashboard's EditableTable and TablePaste); the last row is always empty, for a new class, and
+ * Add class adds more. Problems show above the grid and on their cells, and nothing is saved.
+ *
+ * @var array{grid: \Contenir\Extension\Commerce\Shipping\RateGrid} $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+use Contenir\Extension\Commerce\Shipping\RateRow;
+
+$grid     = $values['grid'];
+$problems = $grid->problems();
+$name     = static function (?int $class, string $field, ?int $zone = null): string {
+    $zoned = null === $zone ? '' : "[{$zone}]";
+
+    return null === $class ? "new[{$field}]{$zoned}[]" : "class[{$class}][{$field}]{$zoned}";
+};
+$invalid  = static fn(?string $error): string => null === $error ? '' : ' aria-invalid="true" title="' . $view->escape($error) . '"';
+$row      = static function (RateRow $row) use ($grid, $name, $invalid, $view): string {
+    $class = $row->class?->shippingClassId;
+    $cells = '<td class="table__cell"><input type="text" class="table__control table__control--wide" name="' . $name($class, 'name') . '" value="' . $view->escape($row->name) . '" placeholder="New class" aria-label="Shipping class"' . $invalid($row->errors['name'] ?? null) . '></td>'
+        . '<td class="table__cell"><input type="text" inputmode="decimal" class="table__control table__control--number" name="' . $name($class, 'weight') . '" value="' . $view->escape($row->weight) . '" aria-label="Weight in kilograms"' . $invalid($row->errors['weight'] ?? null) . '></td>';
+    foreach ($grid->zones as $zone) {
+        $id    = $zone->shippingZoneId ?? 0;
+        $error = $invalid($row->errors[RateRow::zone($id)] ?? null);
+        foreach (['first' => 'first item', 'extra' => 'each extra'] as $which => $label) {
+            $cells .= '<td class="table__cell"><input type="text" inputmode="decimal" class="table__control table__control--number" name="' . $name($class, $which, $id) . '" value="' . $view->escape($row->cell($id)->{$which}) . '" placeholder="No rate" aria-label="' . $view->escape("{$zone->name}, {$label}") . '"' . $error . '></td>';
+        }
+    }
+
+    return '<tr class="table__row' . (null === $class ? ' table__row--new' : '') . '">' . $cells . '</tr>';
+};
+?>
+                <div class="pageheader pageheader--row pageheader--sticky">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title">Classes and rates</h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <button type="button" class="btn btn--outline" aria-controls="rate-rows" data-rate-grid-add="rate-row"><?= $view->icon('plus') ?><span>Add class</span></button>
+                        <button type="submit" form="rates-form" class="btn btn--primary"><?= $view->icon('check') ?><span>Save</span></button>
+                    </div>
+                </div>
+
+                <div class="alert alert--info mb--md" role="status">
+                    <div class="alert__content">
+                        <h2 class="alert__title">How a cart is charged</h2>
+                        <p class="alert__description">The highest first-item price in the cart is charged once; every other item pays its own class’s each-additional price. A class with no rate for a zone can’t be sent there. Leave both prices blank for no rate; $0 and $0 ships free.</p>
+                    </div>
+                </div>
+<?php if ([] !== $problems): ?>
+
+                <div class="alert alert--error mb--md" role="alert">
+                    <div class="alert__content">
+                        <h2 class="alert__title">Nothing was saved</h2>
+                        <ul class="alert__description">
+<?php foreach ($problems as $problem): ?>
+                            <li><?= $view->escape($problem) ?></li>
+<?php endforeach ?>
+                        </ul>
+                    </div>
+                </div>
+<?php endif ?>
+<?php if ([] === $grid->zones): ?>
+
+                <div class="alert alert--warning mb--md" role="status">
+                    <div class="alert__content">
+                        <p class="alert__description">There are no zones yet. Add them in <a href="<?= $view->escape($view->url('zones')) ?>">Zones</a> to give the classes rates.</p>
+                    </div>
+                </div>
+<?php endif ?>
+
+                <form id="rates-form" method="post" action="<?= $view->escape($view->url('rates')) ?>">
+                    <?= $view->token() ?>
+
+                    <div class="card">
+                        <div class="card__content card__content--flush">
+                            <div class="table__wrapper table__wrapper--borderless">
+                                <table class="table table--editable table--compact rate-grid" data-table-paste>
+                                    <thead class="table__header">
+                                        <tr class="table__row">
+                                            <th class="table__head" scope="col">Shipping class</th>
+                                            <th class="table__head" scope="col">Weight <span class="rate-grid__unit text--muted">kg</span></th>
+<?php foreach ($grid->zones as $zone): ?>
+                                            <th class="table__head" scope="col"><?= $view->escape($zone->name) ?> <span class="rate-grid__unit text--muted">first</span></th>
+                                            <th class="table__head" scope="col"><?= $view->escape($zone->name) ?> <span class="rate-grid__unit text--muted">each extra</span></th>
+<?php endforeach ?>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="table__body" id="rate-rows">
+<?php foreach ($grid->rows as $line): ?>
+                                        <?= $row($line) ?>
+
+<?php endforeach ?>
+                                        <?= $row(new RateRow(null, '')) ?>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <template id="rate-row"><?= $row(new RateRow(null, '')) ?></template>

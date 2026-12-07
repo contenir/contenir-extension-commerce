@@ -2,3 +2,28 @@
 .orders .table__cell {
     vertical-align: top;
 }
+
+/* A zone's countries: a checklist in columns that scrolls inside the card. */
+.zone-countries {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    gap: 0.375rem 1rem;
+    max-height: 20rem;
+    margin-top: 0.625rem;
+    overflow: auto;
+}
+
+.zone-countries [hidden] {
+    display: none;
+}
+
+/* The rates grid: what each column holds, under the zone's name. */
+.rate-grid__unit {
+    display: block;
+    font-weight: 400;
+}
+
+.rate-grid .table__control--number {
+    width: 6rem;
+    text-align: right;
+}

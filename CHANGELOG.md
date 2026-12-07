@@ -20,5 +20,13 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The order's steps (`order-action`) through contenir-commerce's `FulfilmentService`: Mark processing, Mark
   dispatched with a carrier and tracking number, Mark delivered, Mark collected, Refund (in part or in full) and
   Cancel, each offered only when the status allows it. Refunds go through the payment gateway the host lends.
+- Shipping › Zones (`zones`): each zone in display order with its countries and how many classes have a rate there.
+- A zone's screen (`zone`): its name and a searchable checklist of countries, where a country in another zone shows
+  that zone and can't be ticked, with the classes that have no rate there beside them. The name and countries are
+  checked, then saved together in one transaction.
+- Shipping › Classes and rates (`rates`): one editable grid of the shipping classes (name and weight) against the zones,
+  with a first-item and an each-additional price in each; both blank is no rate. It moves like a spreadsheet and takes
+  a block pasted from one (the dashboard's `EditableTable` and `TablePaste`), adds classes, and saves the whole grid in
+  one transaction or, with any problem, shows every problem on its cell and saves nothing.
 - Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, until it is tagged, and
   contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base select.

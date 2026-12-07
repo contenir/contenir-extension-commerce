@@ -1,0 +1,53 @@
+<?php
+/**
+ * Shipping › Zones: its title with Add, then each zone in display order with how many countries it
+ * covers and the first of them, and how many of the classes have a rate there. A zone's name opens it.
+ *
+ * @var array{zones: list<\Contenir\Extension\Commerce\Shipping\ZoneRow>} $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+$shown = 5;
+?>
+                <div class="pageheader pageheader--row">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title">Zones</h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <a class="btn btn--primary" href="<?= $view->escape($view->url('zone')) ?>"><?= $view->icon('plus') ?><span>Add</span></a>
+                    </div>
+                </div>
+
+                <div class="card">
+<?php if ([] === $values['zones']): ?>
+                    <div class="card__content card__content--pt">
+                        <div class="empty empty--sm">
+                            <div class="empty__icon"><?= $view->icon('truck') ?></div>
+                            <h2 class="empty__title">No zones</h2>
+                            <p class="empty__description">A zone is a set of countries priced alike. Add one, then give it rates in Classes and rates.</p>
+                        </div>
+                    </div>
+<?php else: ?>
+                    <div class="card__content card__content--flush">
+                        <div class="table__wrapper table__wrapper--borderless">
+                            <table class="table table--hoverable table--card">
+                                <thead class="table__header">
+                                    <tr class="table__row">
+                                        <th class="table__head" scope="col">Zone</th>
+                                        <th class="table__head" scope="col">Countries</th>
+                                        <th class="table__head" scope="col">Classes with a rate</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table__body">
+<?php foreach ($values['zones'] as $zone): ?>
+                                    <tr class="table__row" data-record="<?= $zone->id ?>">
+                                        <td class="table__cell"><a class="text--medium" href="<?= $view->escape($view->url('zone', ['zone' => $zone->id])) ?>"><?= $view->escape($zone->name) ?></a></td>
+                                        <td class="table__cell"><?= count($zone->countries) ?><?php if ([] !== $zone->countries): ?> <span class="text--muted">· <?= $view->escape(implode(', ', array_slice($zone->countries, 0, $shown))) ?><?= count($zone->countries) > $shown ? ', …' : '' ?></span><?php endif ?></td>
+                                        <td class="table__cell"><?= $zone->rated ?> of <?= $zone->classes ?></td>
+                                    </tr>
+<?php endforeach ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+<?php endif ?>
+                </div>

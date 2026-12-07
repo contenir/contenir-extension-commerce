@@ -6,11 +6,15 @@ namespace Contenir\Extension\Commerce\Tests\Unit;
 
 use Contenir\Extension\Api\Handler\HandlerDeclaration;
 use Contenir\Extension\Api\Handler\Privilege;
+use Contenir\Extension\Api\Module\Component;
 use Contenir\Extension\Api\Registry;
 use Contenir\Extension\Commerce\Admin\OrderActionHandler;
 use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
+use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\ZoneHandler;
+use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Contenir\Extension\Commerce\CommerceExtension;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
@@ -22,7 +26,7 @@ use function dirname;
 final class CommerceExtensionTest extends TestCase
 {
     #[Test]
-    public function declaresTheCommerceAreaWithItsOrderScreens(): void
+    public function declaresTheCommerceAreaWithItsOrderAndShippingScreens(): void
     {
         $registry = new Registry(CommerceExtension::HANDLE);
         (new CommerceExtension())->register($registry);
@@ -55,6 +59,18 @@ final class CommerceExtensionTest extends TestCase
                         "{$path}order-action",
                         Privilege::Update,
                     ),
+                    'zones'        => new HandlerDeclaration(
+                        'zones',
+                        ZonesHandler::class,
+                        "{$path}zones",
+                        Privilege::View,
+                    ),
+                    'zone'         => new HandlerDeclaration('zone', ZoneHandler::class, "{$path}zone"),
+                    'rates'        => new HandlerDeclaration('rates', RatesHandler::class, "{$path}rates"),
+                ],
+                [
+                    new Component('[data-country-filter]', 'js/CountryFilter.js'),
+                    new Component('[data-rate-grid-add]', 'js/RateGrid.js'),
                 ],
             ],
             [
@@ -63,6 +79,7 @@ final class CommerceExtensionTest extends TestCase
                 $registration->module->templates,
                 $registration->module->assets,
                 $registration->handlers,
+                $registration->module->components,
             ],
         );
     }
