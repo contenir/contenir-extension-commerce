@@ -12,14 +12,18 @@ use Contenir\Commerce\Model\Repository\ShippingRateRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneCountryRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneRepository;
 use Contenir\Commerce\Order\FulfilmentService;
+use Contenir\Commerce\Payment\DirectChargeGatewayInterface;
 use Contenir\Commerce\Payment\PaymentGatewayInterface;
 use Contenir\Commerce\Payment\UnconfiguredGateway;
 use Contenir\Db\Model\EntityManager;
 use Contenir\Extension\Api\Context\ExtensionContextInterface;
+use Contenir\Extension\Commerce\Payment\DirectCharges;
 use LogicException;
 use PhpDb\Adapter\AdapterInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerExceptionInterface;
+
+use function array_filter;
 
 /**
  * contenir-commerce over the site's database, as the add-on's screens use
@@ -31,6 +35,7 @@ use Psr\Container\ContainerExceptionInterface;
  * Refunds go through the PaymentGatewayInterface the host lends, which a
  * site or another add-on provides; without one, the gateway is
  * contenir-commerce's UnconfiguredGateway, which refuses to move money.
+ * Refunds of orders paid by a direct charge go through DirectCharges.
  */
 final readonly class Commerce
 {
@@ -58,12 +63,13 @@ final readonly class Commerce
     {
         $database  = SiteDatabase::of($context);
         $em        = new EntityManager($database);
-        $container = new CommerceContainer([
-            AdapterInterface::class        => $database,
-            EntityManager::class           => $em,
-            ClockInterface::class          => $context->clock(),
-            PaymentGatewayInterface::class => self::gateway($context),
-        ]);
+        $container = new CommerceContainer(array_filter([
+            AdapterInterface::class             => $database,
+            EntityManager::class                => $em,
+            ClockInterface::class               => $context->clock(),
+            PaymentGatewayInterface::class      => self::gateway($context),
+            DirectChargeGatewayInterface::class => DirectCharges::of($context),
+        ]));
 
         return new self(
             $database,
