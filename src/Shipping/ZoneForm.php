@@ -63,10 +63,12 @@ final readonly class ZoneForm
         $problem   = static fn(string $code): ?string => self::countryProblem($code, $known, $taken);
         $problems  = array_filter(array_map($problem, $countries));
 
-        return new self($name, $countries, array_filter([
+        $errors = array_filter([
             'name'      => Name::problem($name, 'Name the zone.'),
             'countries' => [] === $problems ? null : implode(' ', $problems),
-        ]));
+        ]);
+
+        return new self($name, $countries, $errors);
     }
 
     /**
