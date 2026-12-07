@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<admin>
+    <commerce>
+        <title>Commerce</title>
+        <icon>shopping-cart</icon>
+        <description>The shop's orders</description>
+        <handler>orders</handler>
+    </commerce>
+</admin>

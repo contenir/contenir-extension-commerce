@@ -1,0 +1,124 @@
+<?php
+/**
+ * The Orders list: its title with a search by reference, name or email, a pill for each group of
+ * statuses with how many orders it holds, then the group's orders newest first, each with its
+ * reference, the buyer and their email, up to three items and how many more, where it goes, when
+ * it was placed, its status and its total, and the pages. A row has no actions: its reference
+ * opens the order. The search and the pills ask by GET, so the address can be shared.
+ *
+ * @var array{
+ *     filter: \Contenir\Extension\Commerce\Order\OrderFilter,
+ *     counts: array<string, int>,
+ *     pages: \Contenir\Extension\Commerce\Order\OrderPages,
+ *     orders: list<\Contenir\Extension\Commerce\Order\OrderRow>
+ * } $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+use Contenir\Extension\Commerce\Order\OrderGroup;
+use Contenir\Extension\Commerce\Order\StatusBadge;
+
+$filter  = $values['filter'];
+$counts  = $values['counts'];
+$pages   = $values['pages'];
+$pageUrl = static fn(int $page): string => $view->url('orders', $filter->query() + ['pg' => $page]);
+?>
+                <div class="pageheader pageheader--row">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title">Orders</h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <form class="toolbar" method="get" action="<?= $view->escape($view->url('orders')) ?>" role="search">
+                            <input type="hidden" name="group" value="<?= $view->escape($filter->group->value) ?>">
+                            <div class="toolbar__group">
+                                <span class="toolbar__icon" aria-hidden="true"><?= $view->icon('search') ?></span>
+                                <input type="search" name="q" value="<?= $view->escape($filter->search) ?>" class="toolbar__input" placeholder="Find an order or buyer" aria-label="Find an order by reference, name or email">
+                            </div>
+                            <button type="submit" class="sr-only">Search</button>
+                        </form>
+                    </div>
+                </div>
+
+                <nav class="tabs tabs--pills mb--md" aria-label="Order status">
+                    <div class="tabs__list">
+<?php foreach (OrderGroup::cases() as $group): ?>
+                        <a class="tabs__trigger<?= $group === $filter->group ? ' tabs__trigger--active' : '' ?>" href="<?= $view->escape($view->url('orders', $filter->query($group))) ?>"<?php if ($group === $filter->group): ?> aria-current="page"<?php endif ?>><span><?= $view->escape($group->label()) ?></span><span class="badge badge--secondary badge--sm"><?= (int) ($counts[$group->value] ?? 0) ?></span></a>
+<?php endforeach ?>
+                    </div>
+                </nav>
+
+                <div class="card orders">
+<?php if ([] === $values['orders']): ?>
+                    <div class="card__content card__content--pt">
+                        <div class="empty empty--sm">
+                            <div class="empty__icon"><?= $view->icon('shopping-cart') ?></div>
+<?php if ('' !== $filter->search): ?>
+                            <h2 class="empty__title">No orders match</h2>
+                            <p class="empty__description">No <?= $view->escape(mb_strtolower($filter->group->label())) ?> order has “<?= $view->escape($filter->search) ?>” in its reference, name or email.</p>
+<?php else: ?>
+                            <h2 class="empty__title">No <?= $view->escape(mb_strtolower($filter->group->label())) ?> orders</h2>
+                            <p class="empty__description">Orders show here once their buyer has paid.</p>
+<?php endif ?>
+                        </div>
+                    </div>
+<?php else: ?>
+                    <div class="card__content card__content--flush">
+                        <div class="table__wrapper table__wrapper--borderless">
+                            <table class="table table--hoverable table--card">
+                                <thead class="table__header">
+                                    <tr class="table__row">
+                                        <th class="table__head" scope="col">Order</th>
+                                        <th class="table__head" scope="col">Buyer</th>
+                                        <th class="table__head" scope="col">Items</th>
+                                        <th class="table__head" scope="col">Deliver to</th>
+                                        <th class="table__head" scope="col">Placed</th>
+                                        <th class="table__head" scope="col">Status</th>
+                                        <th class="table__head text--right" scope="col">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table__body">
+<?php foreach ($values['orders'] as $order): ?>
+                                    <tr class="table__row" data-record="<?= $order->id ?>">
+                                        <td class="table__cell"><a class="text--medium" href="<?= $view->escape($view->url('order', ['order' => $order->id] + $filter->query())) ?>"><?= $view->escape($order->reference) ?></a></td>
+                                        <td class="table__cell"><?= $view->escape($order->name) ?><br><span class="text--muted"><?= $view->escape($order->email) ?></span></td>
+                                        <td class="table__cell"><?= implode('<br>', array_map($view->escape(...), $order->lines)) ?><?php if ($order->more > 0): ?><br><span class="text--muted">and <?= $order->more ?> more</span><?php endif ?></td>
+                                        <td class="table__cell"><?= '' === $order->place ? '<span class="text--muted">Not shipped</span>' : $view->escape($order->place) ?></td>
+                                        <td class="table__cell text--muted"><?php if (null !== $order->placed): ?><time datetime="<?= $view->escape($order->placed->format(DATE_ATOM)) ?>"><?= $view->escape($order->placed->format('j M Y')) ?></time><?php endif ?></td>
+                                        <td class="table__cell"><span class="badge badge--<?= $view->escape(StatusBadge::tone($order->status)) ?>"><?= $view->escape($order->status->label()) ?></span></td>
+                                        <td class="table__cell text--right text--tabular"><?= $view->escape($order->total->format()) ?></td>
+                                    </tr>
+<?php endforeach ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+<?php endif ?>
+
+<?php if ($pages->count > 0): ?>
+                    <div class="card__footer card__footer--border">
+                        <div class="pagination__info">
+                            <div class="pagination__text">Showing <strong><?= $pages->from ?></strong> to <strong><?= $pages->to ?></strong> of <strong><?= $pages->count ?></strong></div>
+<?php if ($pages->pages > 1): ?>
+                            <nav class="pagination" aria-label="Pages">
+<?php if ($pages->page > 1): ?>
+                                <a class="pagination__prev" href="<?= $view->escape($pageUrl($pages->page - 1)) ?>" aria-label="Previous page"><?= $view->icon('chevron-left') ?></a>
+<?php endif ?>
+<?php if (null !== $pages->first): ?>
+                                <a class="pagination__item" href="<?= $view->escape($pageUrl($pages->first)) ?>"><?= $pages->first ?></a>
+                                <span class="pagination__ellipsis" aria-hidden="true">&hellip;</span>
+<?php endif ?>
+<?php foreach ($pages->range as $page): ?>
+                                <a class="pagination__item" href="<?= $view->escape($pageUrl($page)) ?>"<?= $page === $pages->page ? ' aria-current="page"' : '' ?>><?= $page ?></a>
+<?php endforeach ?>
+<?php if (null !== $pages->last): ?>
+                                <span class="pagination__ellipsis" aria-hidden="true">&hellip;</span>
+                                <a class="pagination__item" href="<?= $view->escape($pageUrl($pages->last)) ?>"><?= $pages->last ?></a>
+<?php endif ?>
+<?php if ($pages->page < $pages->pages): ?>
+                                <a class="pagination__next" href="<?= $view->escape($pageUrl($pages->page + 1)) ?>" aria-label="Next page"><?= $view->icon('chevron-right') ?></a>
+<?php endif ?>
+                            </nav>
+<?php endif ?>
+                        </div>
+                    </div>
+<?php endif ?>
+                </div>
