@@ -4,10 +4,11 @@
  * beside it, Back to the list on the pill it came from, the Actions menu (Mark processing, then
  * Refund… and Cancel… after a line, or a single button when it holds one) and the next step as the
  * primary button. The main column has Customer, Delivery and Billing as three cards of a row, the
- * items with their totals, and what the buyer wrote; the sidebar has Payment, then the timeline,
- * newest first. Mark dispatched, Refund… and Cancel… open right-hand sheets; the other steps post
- * at once. Every step posts to order-action with the handler token. Empty values read "Not set";
- * a shipped order with no billing address of its own is billed to its delivery address.
+ * items with their totals and any voucher's discount, and what the buyer wrote; the sidebar has
+ * Payment, then the timeline, newest first. Mark dispatched, Refund… and Cancel… open right-hand
+ * sheets; the other steps post at once. Every step posts to order-action with the handler token.
+ * Empty values read "Not set"; a shipped order with no billing address of its own is billed to its
+ * delivery address.
  *
  * @var array{
  *     view: \Contenir\Extension\Commerce\Order\OrderView,
@@ -144,6 +145,13 @@ $immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?Or
                                             <td class="table__cell text--muted" colspan="2">Items</td>
                                             <td class="table__cell text--right text--tabular"><?= $view->escape($screen->items->format()) ?></td>
                                         </tr>
+<?php $discount = OrderView::discount($order); ?>
+<?php if ('' !== $discount): ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell text--muted" colspan="2"><?= $view->escape($discount) ?></td>
+                                            <td class="table__cell text--right text--tabular">−<?= $view->escape($order->getDiscount()->format()) ?></td>
+                                        </tr>
+<?php endif ?>
 <?php if (null !== $order->deliveryCountry): ?>
                                         <tr class="table__row">
                                             <td class="table__cell text--muted" colspan="2">Shipping<?= null === $screen->zone ? '' : ' · ' . $view->escape($screen->zone) ?></td>

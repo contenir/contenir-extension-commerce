@@ -23,7 +23,7 @@ with the dashboard's markup:
 | Handler | Screen | Needs |
 | --- | --- | --- |
 | `orders` | The orders: a pill for each group of statuses with its count (Active, the default: paid, processing or awaiting pickup; Completed: dispatched, delivered or collected; Refunded & cancelled; All), a search by reference, name or email, and the group's orders newest first, 50 a page. A row shows the buyer and their email, up to three items and how many more, where it goes, when it was placed, its status and its total, and has no actions: its reference opens the order. | View |
-| `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
+| `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with any voucher's discount and the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
 | `order-action` | The steps the order screen posts: Mark processing, Mark dispatched (carrier and tracking number, in a sheet), Mark delivered, Mark collected, Refund (an amount, in a sheet) and Cancel (in a sheet), each offered only when the order's status allows it | Update |
 
 Pending orders, whose buyer hasn't paid, are never shown. Every step goes through contenir-commerce's
@@ -42,7 +42,8 @@ The timeline is read from what an order records: when it was placed, paid, dispa
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
 partial refund, so those don't show in it. The home country, whose orders are listed without their country, is
 Australia. Billing shows the billing address the buyer gave, or "Same as delivery" for a shipped order without one, and
-the buyer's newsletter choice reads Yes or No.
+the buyer's newsletter choice reads Yes or No. A discount shows between the items and shipping, with the code of the
+voucher that gave it.
 
 ## Requirements
 

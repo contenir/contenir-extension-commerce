@@ -73,6 +73,17 @@ final class OrderHandlerTest extends TestCase
     }
 
     /**
+     * @return array<string, array{array<string, scalar|null>, bool}>
+     */
+    public static function discountProvider(): array
+    {
+        return [
+            'a voucher'   => [['total' => 10_500, 'discount' => 1_500, 'voucher_code' => 'SUMMER15'], true],
+            'no discount' => [['voucher_code' => 'SUMMER15'], false],
+        ];
+    }
+
+    /**
      * @return array<string, array{array<string, scalar>}>
      */
     public static function missingProvider(): array
@@ -359,6 +370,27 @@ final class OrderHandlerTest extends TestCase
                 ),
                 str_contains($html, '<a class="btn btn--ghost" href="/admin/extension/commerce/orders?group=all">'),
             ],
+        );
+    }
+
+    /**
+     * @param array<string, scalar|null> $order
+     */
+    #[Test]
+    #[DataProvider('discountProvider')]
+    public function drawsTheVoucherDiscountBetweenTheItemsAndTheTotal(array $order, bool $drawn): void
+    {
+        $id   = $this->addOrder($order, [['title' => 'Harbour at dawn', 'unit_price' => 12_000]]);
+        $html = $this->drawn($this->page(OrderHandler::class, query: ['order' => $id]));
+
+        static::assertSame(
+            $drawn,
+            str_contains(
+                $html,
+                '<td class="table__cell text--muted" colspan="2">Discount · SUMMER15</td>'
+                    . "\n"
+                    . '                                            <td class="table__cell text--right text--tabular">−$15.00</td>',
+            ),
         );
     }
 
