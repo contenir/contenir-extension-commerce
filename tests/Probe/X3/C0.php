@@ -27,16 +27,6 @@ use function trim;
 final readonly class ZoneForm
 {
     /**
-     * @param list<string>          $countries The ticked countries' codes
-     * @param array<string, string> $errors    What is wrong, by field: "name" or "countries"
-     */
-    public function __construct(
-        public string $name = '',
-        public array $countries = [],
-        public array $errors = [],
-    ) {}
-
-    /**
      * @param list<ShippingZoneCountryEntity> $countries
      */
     public static function of(ShippingZoneEntity $zone, array $countries): self
