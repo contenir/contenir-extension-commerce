@@ -11,6 +11,9 @@ use Contenir\Extension\Commerce\Admin\OrderActionHandler;
 use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
+use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\ZoneHandler;
+use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Override;
 
 use function dirname;
@@ -18,12 +21,23 @@ use function dirname;
 /**
  * The commerce add-on, as a module: the Commerce area in the navigation
  * rail, which opens on the shop's orders, with a screen for each order and
- * the steps staff take on it, over contenir/contenir-commerce's tables in
- * the site's database.
+ * the steps staff take on it, and the shipping zones and the classes and
+ * rates grid, over contenir/contenir-commerce's tables in the site's
+ * database.
  */
 final readonly class CommerceExtension implements ExtensionInterface
 {
     public const string HANDLE = 'commerce';
+
+    /**
+     * The search box that narrows a zone's country checklist.
+     */
+    public const string COUNTRY_FILTER = '[data-country-filter]';
+
+    /**
+     * The Add class button of the Classes and rates grid.
+     */
+    public const string RATE_GRID = '[data-rate-grid-add]';
 
     #[Override]
     public function register(Registry $registry): void
@@ -36,5 +50,10 @@ final readonly class CommerceExtension implements ExtensionInterface
         $registry->handler(OrdersHandler::NAME, OrdersHandler::class, Privilege::View);
         $registry->handler(OrderHandler::NAME, OrderHandler::class, Privilege::View);
         $registry->handler(OrderActionHandler::NAME, OrderActionHandler::class, Privilege::Update);
+        $registry->handler(ZonesHandler::NAME, ZonesHandler::class, Privilege::View);
+        $registry->handler(ZoneHandler::NAME, ZoneHandler::class);
+        $registry->handler(RatesHandler::NAME, RatesHandler::class);
+        $registry->component(self::COUNTRY_FILTER, 'js/CountryFilter.js');
+        $registry->component(self::RATE_GRID, 'js/RateGrid.js');
     }
 }

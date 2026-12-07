@@ -12,8 +12,8 @@ use function is_numeric;
 
 /**
  * Where the add-on's handlers are, for redirects: the API mounts a handler
- * at /admin/extension/<handle>/<name>. And which order a request names, by
- * its id in the address.
+ * at /admin/extension/<handle>/<name>. And which order, or other record, a
+ * request names, by its id in the address.
  */
 final class Urls
 {
@@ -25,6 +25,16 @@ final class Urls
         $url = '/admin/extension/' . CommerceExtension::HANDLE . "/{$name}";
 
         return [] === $query ? $url : "{$url}?" . http_build_query($query);
+    }
+
+    /**
+     * The id the request's address names under $name; zero when it names none.
+     */
+    public static function id(ServerRequestInterface $request, string $name): int
+    {
+        $query = $request->getQueryParams();
+
+        return is_numeric($query[$name] ?? null) ? (int) $query[$name] : 0;
     }
 
     /**

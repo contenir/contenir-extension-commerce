@@ -24,7 +24,8 @@ use function preg_replace;
 /**
  * The Commerce area's section menu: Commerce › Orders, with how many orders
  * are active (paid and waiting to go out) beside it, current on the list and
- * on any order.
+ * on any order; then Shipping › Zones (current on a zone too) and Classes
+ * and rates.
  */
 final class OrdersMenu implements MenuInterface
 {
@@ -39,15 +40,25 @@ final class OrdersMenu implements MenuInterface
     {
         $screen = preg_replace('#^.*/#', replacement: '', subject: $request->getUri()->getPath());
 
-        return [new MenuGroup('Commerce', [new MenuItem(
-            'Orders',
-            OrdersHandler::NAME,
-            current: in_array(
-                $screen,
-                [OrdersHandler::NAME, OrderHandler::NAME, OrderActionHandler::NAME],
-                strict: true,
-            ),
-            count: (new OrderList(Commerce::of($context)))->counts()[OrderGroup::Active->value] ?? 0,
-        )])];
+        return [
+            new MenuGroup('Commerce', [new MenuItem(
+                'Orders',
+                OrdersHandler::NAME,
+                current: in_array(
+                    $screen,
+                    [OrdersHandler::NAME, OrderHandler::NAME, OrderActionHandler::NAME],
+                    strict: true,
+                ),
+                count: (new OrderList(Commerce::of($context)))->counts()[OrderGroup::Active->value] ?? 0,
+            )]),
+            new MenuGroup('Shipping', [
+                new MenuItem(
+                    'Zones',
+                    ZonesHandler::NAME,
+                    current: in_array($screen, [ZonesHandler::NAME, ZoneHandler::NAME], strict: true),
+                ),
+                new MenuItem('Classes and rates', RatesHandler::NAME, current: RatesHandler::NAME === $screen),
+            ]),
+        ];
     }
 }

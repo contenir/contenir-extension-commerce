@@ -9,13 +9,14 @@ and variants, money, orders and their lifecycle, shipping); this add-on gives st
 them. A site's public pages use [contenir/contenir-commerce-mezzio](https://github.com/contenir/contenir-commerce-mezzio)
 instead.
 
-The package is new and has no release yet. It has the Commerce area with its orders so far; shipping zones and rates,
-vouchers and a Variants field type are to follow.
+The package is new and has no release yet. It has the Commerce area with its orders and its shipping zones and rates
+so far; vouchers and a Variants field type are to follow.
 
 ## What it adds
 
 **The Commerce area**, from `config/admin.xml`: an area of the navigation rail with the id `commerce`, which opens on
-the orders. Its section menu has Commerce › Orders, with how many orders are active beside it.
+the orders. Its section menu has Commerce › Orders, with how many orders are active beside it, then Shipping › Zones and
+Classes and rates.
 
 **Its screens** are admin handlers at `/admin/extension/commerce/<name>`, drawn from the templates in `templates/`
 with the dashboard's markup:
@@ -25,18 +26,30 @@ with the dashboard's markup:
 | `orders` | The orders: a pill for each group of statuses with its count (Active, the default: paid, processing or awaiting pickup; Completed: dispatched, delivered or collected; Refunded & cancelled; All), a search by reference, name or email, and the group's orders newest first, 50 a page. A row shows the buyer and their email, up to three items and how many more, where it goes, when it was placed, its status and its total, and has no actions: its reference opens the order. | View |
 | `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with any voucher's discount and the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
 | `order-action` | The steps the order screen posts: Mark processing, Mark dispatched (carrier and tracking number, in a sheet), Mark delivered, Mark collected, Refund (an amount, in a sheet) and Cancel (in a sheet), each offered only when the order's status allows it | Update |
+| `zones` | The shipping zones in display order, each with how many countries it covers (and the first few) and how many classes have a rate there; Add starts a new zone | View |
+| `zone` | A zone (`zone=<id>`, or none for a new one), as a record screen: its name and a checklist of every country with a search above it. A country another zone holds shows that zone and can't be ticked. The sidebar names the classes with no rate there. Saving posts back to it | View to read, Update to save |
+| `rates` | Classes and rates: one editable grid with a row for each shipping class (name, weight in kilograms) and, for each zone, a first-item and an each-additional price. Both blank is no rate; $0 and $0 ships free. The last row is empty for a new class, and Add class adds more. Saving posts back to it | View to read, Update to save |
 
 Pending orders, whose buyer hasn't paid, are never shown. Every step goes through contenir-commerce's
 `FulfilmentService`, so its lifecycle rules apply; a step it refuses, or a refund the payment provider refuses, changes
 nothing and says why.
 
 **Its data** is contenir-commerce's tables in the site's database (`commerce_order`, `commerce_order_item`,
-`email_log`, `shipping_zone` and `shipping_zone_country`), which the CMS lends add-ons as `extensions.database.site`.
+`email_log`, `shipping_zone`, `shipping_zone_country`, `shipping_class` and `shipping_rate`), which the CMS lends
+add-ons as `extensions.database.site`.
 The add-on has no tables of its own and ships no migrations: the site creates contenir-commerce's tables.
 
 **Refunds** go through a `Contenir\Commerce\Payment\PaymentGatewayInterface` when the host lends one under that
 name. Without one, the gateway is contenir-commerce's `UnconfiguredGateway`, so refunds, and cancelling a paid order,
 are refused with a message. The CMS lends none yet.
+
+**Shipping** is contenir-commerce's rate table. A zone's name and countries, and the whole classes and rates grid, are
+each checked first and then saved in one transaction: a form with a problem is shown again with every problem marked and
+nothing saved, and a save that fails part-way changes nothing. The grid is a `.table--editable` with
+`data-table-paste`, so the dashboard's `EditableTable` moves through it like a spreadsheet and its `TablePaste` takes a
+block copied from one into the rows already there. The add-on's two components, `js/RateGrid.js` (Add class) and
+`js/CountryFilter.js` (the country search), are plain modules with no build step. Zones and classes can't be deleted
+here (a rate is removed by blanking both its prices); a zone emptied of countries ships nowhere.
 
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a

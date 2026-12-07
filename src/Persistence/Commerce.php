@@ -7,6 +7,8 @@ namespace Contenir\Extension\Commerce\Persistence;
 use Contenir\Commerce\Model\Repository\EmailLogRepository;
 use Contenir\Commerce\Model\Repository\OrderItemRepository;
 use Contenir\Commerce\Model\Repository\OrderRepository;
+use Contenir\Commerce\Model\Repository\ShippingClassRepository;
+use Contenir\Commerce\Model\Repository\ShippingRateRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneCountryRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneRepository;
 use Contenir\Commerce\Order\FulfilmentService;
@@ -22,8 +24,9 @@ use Psr\Container\ContainerExceptionInterface;
 /**
  * contenir-commerce over the site's database, as the add-on's screens use
  * it: the orders and their lines, the emails sent about them, the shipping
- * zones, and the FulfilmentService that moves an order along. Times come
- * from the host's clock.
+ * zones, classes and rates, the FulfilmentService that moves an order along,
+ * and the EntityManager the repositories share, for saving in one
+ * transaction. Times come from the host's clock.
  *
  * Refunds go through the PaymentGatewayInterface the host lends, which a
  * site or another add-on provides; without one, the gateway is
@@ -42,6 +45,9 @@ final readonly class Commerce
         public ShippingZoneRepository $zones,
         public ShippingZoneCountryRepository $zoneCountries,
         public FulfilmentService $fulfilment,
+        public EntityManager $em,
+        public ShippingClassRepository $classes,
+        public ShippingRateRepository $rates,
     ) {}
 
     /**
@@ -51,9 +57,10 @@ final readonly class Commerce
     public static function of(ExtensionContextInterface $context): self
     {
         $database  = SiteDatabase::of($context);
+        $em        = new EntityManager($database);
         $container = new CommerceContainer([
             AdapterInterface::class        => $database,
-            EntityManager::class           => new EntityManager($database),
+            EntityManager::class           => $em,
             ClockInterface::class          => $context->clock(),
             PaymentGatewayInterface::class => self::gateway($context),
         ]);
@@ -66,6 +73,9 @@ final readonly class Commerce
             $container->service(ShippingZoneRepository::class),
             $container->service(ShippingZoneCountryRepository::class),
             $container->service(FulfilmentService::class),
+            $em,
+            $container->service(ShippingClassRepository::class),
+            $container->service(ShippingRateRepository::class),
         );
     }
 
