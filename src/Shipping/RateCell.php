@@ -43,10 +43,10 @@ final readonly class RateCell
     public function problem(): ?string
     {
         return match (true) {
-            $this->isBlank()                           => null,
+            $this->isBlank() => null,
             '' === $this->first || '' === $this->extra => 'Enter both prices, or neither for no rate.',
-            null === $this->rate()                     => 'Enter the prices in dollars and cents, such as 24.75.',
-            default                                    => null,
+            null === $this->rate() => 'Enter the prices in dollars and cents, such as 24.75.',
+            default => null,
         };
     }
 

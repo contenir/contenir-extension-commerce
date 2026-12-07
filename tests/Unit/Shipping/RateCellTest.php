@@ -23,13 +23,13 @@ final class RateCellTest extends TestCase
         $amounts = 'Enter the prices in dollars and cents, such as 24.75.';
 
         return [
-            'no rate'                 => ['', '', null, null],
-            'a rate'                  => ['24.75', '8.20', null, [2_475, 820]],
-            'free'                    => ['0', '0.00', null, [0, 0]],
-            'no first-item price'     => ['', '8.20', $both, null],
-            'no each-additional'      => ['24.75', '', $both, null],
-            'a first item that isn’t' => ['free', '0', $amounts, null],
-            'an extra that isn’t'     => ['8', '-1', $amounts, null],
+            'no rate'                   => ['', '', null, null],
+            'a rate'                    => ['24.75', '8.20', null, [2_475, 820]],
+            'free'                      => ['0', '0.00', null, [0, 0]],
+            'no first-item price'       => ['', '8.20', $both, null],
+            'no each-additional'        => ['24.75', '', $both, null],
+            'a first item, not a price' => ['free', '0', $amounts, null],
+            'an extra, not a price'     => ['8', '-1', $amounts, null],
         ];
     }
 

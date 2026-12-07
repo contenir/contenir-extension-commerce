@@ -38,15 +38,13 @@ final readonly class ZoneEditor
      */
     public function create(): ShippingZoneEntity
     {
-        $zone = $this->commerce->zones->newEntity();
-        $zone->sequence =
-            max([
-                -1,
-                ...array_map(
-                    static fn(ShippingZoneEntity $other): int => $other->sequence,
-                    $this->commerce->zones->findAllOrdered(),
-                ),
-            ]) + 1;
+        $sequences = array_map(
+            static fn(ShippingZoneEntity $other): int => $other->sequence,
+            $this->commerce->zones->findAllOrdered(),
+        );
+
+        $zone           = $this->commerce->zones->newEntity();
+        $zone->sequence = max([-1, ...$sequences]) + 1;
 
         return $zone;
     }

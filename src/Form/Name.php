@@ -22,9 +22,9 @@ final class Name
     public static function problem(string $name, string $missing): ?string
     {
         return match (true) {
-            '' === $name                    => $missing,
+            '' === $name => $missing,
             mb_strlen($name) > self::LENGTH => sprintf('Keep the name to %d characters.', self::LENGTH),
-            default                         => null,
+            default => null,
         };
     }
 }

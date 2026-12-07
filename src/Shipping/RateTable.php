@@ -75,13 +75,12 @@ final readonly class RateTable
                     $rates[$rate->shippingClassId][$rate->shippingZoneId] = $rate;
                 }
 
-                $next = max([
-                    -1,
-                    ...array_map(
-                        static fn(ShippingClassEntity $class): int => $class->sequence,
-                        $this->commerce->classes->findAllOrdered(),
-                    ),
-                ]);
+                $sequences = array_map(
+                    static fn(ShippingClassEntity $class): int => $class->sequence,
+                    $this->commerce->classes->findAllOrdered(),
+                );
+
+                $next = max([-1, ...$sequences]);
                 foreach ($grid->rows as $row) {
                     $class = $row->class ?? $this->commerce->classes->newEntity();
                     if (null === $class->shippingClassId) {
