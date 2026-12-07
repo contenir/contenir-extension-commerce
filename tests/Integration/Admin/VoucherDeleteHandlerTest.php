@@ -72,13 +72,12 @@ final class VoucherDeleteHandlerTest extends TestCase
         $this->addOrder(['voucher_id' => $id, 'voucher_code' => 'SAVE10', 'status' => 'pending']);
         $result = $this->page(VoucherDeleteHandler::class, 'POST', ['voucher' => $id]);
 
+        $said = 'SAVE10 wasn’t deleted: 2 orders used it, and their history keeps it. End it instead, so it can’t be used again.';
+
         static::assertSame(
             [
                 "/admin/extension/commerce/voucher?voucher={$id}",
-                [[
-                    'level' => 'danger',
-                    'text'  => 'SAVE10 wasn’t deleted: 2 orders used it, and their history keeps it. End it instead, so it can’t be used again.',
-                ]],
+                [['level' => 'danger', 'text' => $said]],
                 [['code' => 'SAVE10']],
                 [['voucher_id' => $id], ['voucher_id' => $id]],
             ],
