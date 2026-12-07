@@ -60,6 +60,21 @@ final readonly class OrderView
     }
 
     /**
+     * What the discount line of the totals reads: "Discount", with the voucher's code when the order used one; empty
+     * for an order without a discount.
+     */
+    public static function discount(AbstractOrderEntity $order): string
+    {
+        if ($order->discount <= 0) {
+            return '';
+        }
+
+        $code = (string) $order->voucherCode;
+
+        return '' === $code ? 'Discount' : "Discount · {$code}";
+    }
+
+    /**
      * @param list<AbstractOrderItemEntity> $lines  the order's lines, in the order they were added
      * @param list<AbstractEmailLogEntity>  $emails the emails sent about it
      * @param string|null                   $zone   the shipping zone of its delivery country, if it has one

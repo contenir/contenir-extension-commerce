@@ -86,7 +86,7 @@ final class RatesHandlerTest extends TestCase
             'first_item'        => 100,
             'created'           => '2026-01-01 09:00:00',
         ]);
-        $this->page(RatesHandler::class, 'POST', body: [
+        $this->page(RatesHandler::class, 'POST', [], [
             'class' => [$book => ['name' => 'Book', 'first' => [$this->home => '2'], 'extra' => [$this->home => '1']]],
         ]);
 
@@ -124,7 +124,7 @@ final class RatesHandlerTest extends TestCase
         $poster = $this->addClass('Poster', null, 2);
         $this->addRate($book, $this->home, 1_000, 500);
         $this->addRate($book, $this->away, 2_000, 1_000);
-        $result = $this->page(RatesHandler::class, 'POST', body: [
+        $result = $this->page(RatesHandler::class, 'POST', [], [
             'class' => [
                 $book   => [
                     'name'   => 'Large book',
@@ -201,7 +201,7 @@ final class RatesHandlerTest extends TestCase
     {
         $book = $this->addClass('Book', 1_000);
         $this->addRate($book, $this->home, 1_000, 500);
-        $result = $this->page(RatesHandler::class, 'POST', body: [
+        $result = $this->page(RatesHandler::class, 'POST', [], [
             'class' => [
                 $book => [
                     'name'  => 'Large book',
@@ -243,7 +243,7 @@ final class RatesHandlerTest extends TestCase
     #[Test]
     public function stampsWhatItSaves(): void
     {
-        $this->page(RatesHandler::class, 'POST', body: [
+        $this->page(RatesHandler::class, 'POST', [], [
             'new' => ['name' => ['Book'], 'first' => [$this->home => ['1']], 'extra' => [$this->home => ['1']]],
         ]);
 
