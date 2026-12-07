@@ -59,6 +59,7 @@ final readonly class Commerce
         $database  = SiteDatabase::of($context);
         $em        = new EntityManager($database);
         $container = new CommerceContainer([
+            AdapterInterface::class        => $database,
             EntityManager::class           => $em,
             ClockInterface::class          => $context->clock(),
             PaymentGatewayInterface::class => self::gateway($context),

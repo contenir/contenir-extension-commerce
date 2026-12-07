@@ -47,13 +47,9 @@ final readonly class Destination
         return array_values(array_filter($lines, static fn(string $line): bool => '' !== $line));
     }
 
-    private static function locality(AbstractOrderEntity $order): string
+    private static function locality(?string $suburb, ?string $state, ?string $postcode): string
     {
-        return implode(' ', self::lines([
-            (string) $order->deliverySuburb,
-            (string) $order->deliveryState,
-            (string) $order->deliveryPostcode,
-        ]));
+        return implode(' ', self::lines([(string) $suburb, (string) $state, (string) $postcode]));
     }
 
     /**
@@ -74,7 +70,31 @@ final readonly class Destination
             (string) $order->deliveryName,
             (string) $order->deliveryAddress1,
             (string) $order->deliveryAddress2,
-            self::locality($order),
+            self::locality($order->deliverySuburb, $order->deliveryState, $order->deliveryPostcode),
+            $this->home === $country ? '' : self::country($country),
+        ]);
+    }
+
+    /**
+     * The billing address, a line each as the delivery address is: the
+     * name, the street lines, the locality, and the country when it is
+     * abroad. Empty when the buyer gave none, as when it is the delivery
+     * address.
+     *
+     * @return list<string>
+     */
+    public function billing(AbstractOrderEntity $order): array
+    {
+        $country = $order->billingCountry;
+        if (null === $country) {
+            return [];
+        }
+
+        return self::lines([
+            (string) $order->billingName,
+            (string) $order->billingAddress1,
+            (string) $order->billingAddress2,
+            self::locality($order->billingSuburb, $order->billingState, $order->billingPostcode),
             $this->home === $country ? '' : self::country($country),
         ]);
     }
@@ -96,7 +116,7 @@ final readonly class Destination
         }
 
         return implode(', ', self::lines([
-            self::locality($order),
+            self::locality($order->deliverySuburb, $order->deliveryState, $order->deliveryPostcode),
             $this->home === $country ? '' : self::country($country),
         ]));
     }

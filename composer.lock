@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "7584497ea170366d4fd58434eded3c70",
+    "content-hash": "b8a61c9068e618213126e64561089b08",
     "packages": [
         {
             "name": "brick/varexporter",
@@ -57,16 +57,16 @@
         },
         {
             "name": "contenir/contenir-commerce",
-            "version": "dev-main",
+            "version": "dev-feat/billing-newsletter",
             "source": {
                 "type": "git",
                 "url": "https://github.com/contenir/contenir-commerce.git",
-                "reference": "613ad4b197f88ef2cda1a4eb8417a968062df128"
+                "reference": "f268f783d4ea76309a39496b92a818a1d1689ef6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/contenir/contenir-commerce/zipball/613ad4b197f88ef2cda1a4eb8417a968062df128",
-                "reference": "613ad4b197f88ef2cda1a4eb8417a968062df128",
+                "url": "https://api.github.com/repos/contenir/contenir-commerce/zipball/f268f783d4ea76309a39496b92a818a1d1689ef6",
+                "reference": "f268f783d4ea76309a39496b92a818a1d1689ef6",
                 "shasum": ""
             },
             "require": {
@@ -87,7 +87,6 @@
                 "php-db/phpdb-sqlite": "^0.2.0 || 0.3.x-dev",
                 "phpunit/phpunit": "^11.5.50"
             },
-            "default-branch": true,
             "type": "library",
             "extra": {
                 "laminas": {
@@ -121,7 +120,7 @@
                 "issues": "https://github.com/contenir/contenir-commerce/issues",
                 "source": "https://github.com/contenir/contenir-commerce"
             },
-            "time": "2026-12-07T00:11:19+00:00"
+            "time": "2026-12-07T01:47:06+00:00"
         },
         {
             "name": "contenir/contenir-db-model",
@@ -5168,7 +5167,14 @@
             "time": "2026-11-15T13:41:13+00:00"
         }
     ],
-    "aliases": [],
+    "aliases": [
+        {
+            "package": "contenir/contenir-commerce",
+            "version": "dev-feat/billing-newsletter",
+            "alias": "2.0.x-dev",
+            "alias_normalized": "2.0.9999999.9999999-dev"
+        }
+    ],
     "minimum-stability": "dev",
     "stability-flags": {
         "contenir/contenir-commerce": 20,
