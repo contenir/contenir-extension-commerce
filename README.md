@@ -9,12 +9,49 @@ and variants, money, orders and their lifecycle, shipping); this add-on gives st
 them. A site's public pages use [contenir/contenir-commerce-mezzio](https://github.com/contenir/contenir-commerce-mezzio)
 instead.
 
-The package is new and has no release yet. It is the add-on alone so far; the Commerce area and its screens follow.
+The package is new and has no release yet. It has the Commerce area with its orders so far; shipping zones and rates,
+vouchers and a Variants field type are to follow.
+
+## What it adds
+
+**The Commerce area**, from `config/admin.xml`: an area of the navigation rail with the id `commerce`, which opens on
+the orders. Its section menu has Commerce › Orders, with how many orders are active beside it.
+
+**Its screens** are admin handlers at `/admin/extension/commerce/<name>`, drawn from the templates in `templates/`
+with the dashboard's markup:
+
+| Handler | Screen | Needs |
+| --- | --- | --- |
+| `orders` | The orders: a pill for each group of statuses with its count (Active, the default: paid, processing or awaiting pickup; Completed: dispatched, delivered or collected; Refunded & cancelled; All), a search by reference, name or email, and the group's orders newest first, 50 a page. A row shows the buyer and their email, up to three items and how many more, where it goes, when it was placed, its status and its total, and has no actions: its reference opens the order. | View |
+| `order` | One order, as a record screen: its reference with its status beside it, Back to the pill it came from, an Actions menu and the next step; Customer, Delivery (with the shipping zone it goes to and its tracking) and Billing, the items and totals with any voucher's discount and the GST they include, and the buyer's note; Payment and the timeline beside them. | View |
+| `order-action` | The steps the order screen posts: Mark processing, Mark dispatched (carrier and tracking number, in a sheet), Mark delivered, Mark collected, Refund (an amount, in a sheet) and Cancel (in a sheet), each offered only when the order's status allows it | Update |
+
+Pending orders, whose buyer hasn't paid, are never shown. Every step goes through contenir-commerce's
+`FulfilmentService`, so its lifecycle rules apply; a step it refuses, or a refund the payment provider refuses, changes
+nothing and says why.
+
+**Its data** is contenir-commerce's tables in the site's database (`commerce_order`, `commerce_order_item`,
+`email_log`, `shipping_zone` and `shipping_zone_country`), which the CMS lends add-ons as `extensions.database.site`.
+The add-on has no tables of its own and ships no migrations: the site creates contenir-commerce's tables.
+
+**Refunds** go through a `Contenir\Commerce\Payment\PaymentGatewayInterface` when the host lends one under that
+name. Without one, the gateway is contenir-commerce's `UnconfiguredGateway`, so refunds, and cancelling a paid order,
+are refused with a message. The CMS lends none yet.
+
+The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
+refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
+partial refund, so those don't show in it. The home country, whose orders are listed without their country, is
+Australia. Billing shows the billing address the buyer gave, or "Same as delivery" for a shipped order without one, and
+the buyer's newsletter choice reads Yes or No. A discount shows between the items and shipping, with the code of the
+voucher that gave it.
 
 ## Requirements
 
-- PHP 8.3, 8.4 or 8.5
-- A CMS that hosts contenir/contenir-extension-api 0.9.7 or later
+- PHP 8.3, 8.4 or 8.5, with intl
+- A CMS that hosts contenir/contenir-extension-api 0.9.7 or later and lends add-ons the site's database
+- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, vouchers,
+  billing address and newsletter opt-in. They are not in a tagged release yet, so this package requires
+  `2.0.x-dev` (contenir-commerce's `main`); it becomes `^2.0` once contenir-commerce is tagged
 
 ## Development
 

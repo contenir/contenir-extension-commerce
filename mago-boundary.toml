@@ -12,6 +12,10 @@ permit = [
     'Psr\Http\Message\**',
     'Psr\Log\**',
     'Contenir\Extension\Commerce\**',
+    'Contenir\Commerce\**',
+    'Contenir\Db\Model\**',
+    'PhpDb\**',
+    'CustomRule\PHPUnit\**',
 ]
 
 [[guard.perimeter.rules]]

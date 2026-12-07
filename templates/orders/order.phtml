@@ -1,0 +1,331 @@
+<?php
+/**
+ * One order, as a Contenir record screen. Its sticky header has the reference with the status badge
+ * beside it, Back to the list on the pill it came from, the Actions menu (Mark processing, then
+ * Refund… and Cancel… after a line, or a single button when it holds one) and the next step as the
+ * primary button. The main column has Customer, Delivery and Billing as three cards of a row, the
+ * items with their totals and any voucher's discount, and what the buyer wrote; the sidebar has
+ * Payment, then the timeline, newest first. Mark dispatched, Refund… and Cancel… open right-hand
+ * sheets; the other steps post at once. Every step posts to order-action with the handler token.
+ * Empty values read "Not set"; a shipped order with no billing address of its own is billed to its
+ * delivery address.
+ *
+ * @var array{
+ *     view: \Contenir\Extension\Commerce\Order\OrderView,
+ *     back: array<string, string>
+ * } $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+use Contenir\Extension\Commerce\Order\Destination;
+use Contenir\Extension\Commerce\Order\OrderAction;
+use Contenir\Extension\Commerce\Order\OrderView;
+
+$screen    = $values['view'];
+$order     = $screen->order;
+$actions   = $screen->actions;
+$actionUrl = $view->url('order-action', ['order' => $order->orderId ?? 0] + $values['back']);
+$notSet    = '<span class="text--muted">Not set</span>';
+$text      = static fn(?string $value): string => null === $value || '' === $value ? $notSet : $view->escape($value);
+$lines     = static fn(array $lines): string => [] === $lines ? $notSet : implode('<br>', array_map($view->escape(...), $lines));
+$item      = static fn(string $label, string $value): string => '<dl class="datalist datalist--grid datalist--row"><div class="datalist__item"><dt class="datalist__label">' . $label . '</dt><dd class="datalist__value">' . $value . '</dd></div></dl>';
+$sheetOf   = static fn(OrderAction $action): string => "order-{$action->value}";
+$trigger   = static function (OrderAction $action, string $class) use ($view, $actions, $sheetOf): string {
+    $menu  = str_starts_with($class, 'dropdown__item');
+    $label = '<span' . ($menu ? ' class="dropdown__item-text"' : '') . '>' . $view->escape($actions->label($action)) . '</span>';
+    $how   = $action->asks()
+        ? 'type="button" commandfor="' . $sheetOf($action) . '" command="show-modal"'
+        : 'type="submit" form="' . $sheetOf($action) . '"';
+
+    return '<button ' . $how . ' class="' . $class . '"' . ($menu ? ' role="menuitem"' : '') . '>' . $view->icon($action->icon()) . $label . '</button>';
+};
+$menuItems = [
+    ...array_map(static fn(OrderAction $action): string => $trigger($action, 'dropdown__item'), $actions->steps),
+    ...([] !== $actions->steps && [] !== $actions->closing ? ['<div class="dropdown__divider" role="separator"></div>'] : []),
+    ...array_map(static fn(OrderAction $action): string => $trigger($action, OrderAction::Cancel === $action ? 'dropdown__item dropdown__item--destructive' : 'dropdown__item'), $actions->closing),
+];
+$single    = [...$actions->steps, ...$actions->closing];
+$immediate = array_filter([$actions->primary, ...$actions->steps], static fn(?OrderAction $action): bool => null !== $action && ! $action->asks());
+?>
+                <div class="pageheader pageheader--row pageheader--sticky">
+                    <div class="pageheader__content">
+                        <div class="cluster cluster--sm">
+                            <h1 class="pageheader__title"><?= $view->escape($order->orderRef) ?></h1>
+                            <span class="badge badge--<?= $view->escape($screen->tone) ?>"><?= $view->escape($order->status->label()) ?></span>
+                        </div>
+                    </div>
+                    <div class="pageheader__actions">
+                        <a class="btn btn--ghost" href="<?= $view->escape($view->url('orders', $values['back'])) ?>"><?= $view->icon('arrow-back') ?><span>Back</span></a>
+<?php if (1 === count($single)): ?>
+                        <?= $trigger($single[0], OrderAction::Cancel === $single[0] ? 'btn btn--outline btn--destructive' : 'btn btn--outline') ?>
+
+<?php elseif ([] !== $single): ?>
+                        <div class="dropdown dropdown--right">
+                            <button type="button" class="btn btn--outline dropdown__trigger" aria-haspopup="menu" aria-expanded="false" data-toggle data-toggle-target="#order-actions" data-toggle-capture="true"><?= $view->icon('dots') ?><span>Actions</span><?= $view->icon('chevron-down') ?></button>
+                            <div class="dropdown__menu dropdown__menu--sm" id="order-actions" role="menu" popover="manual">
+                                <?= implode('', $menuItems) ?>
+
+                            </div>
+                        </div>
+<?php endif ?>
+<?php if (null !== $actions->primary): ?>
+                        <?= $trigger($actions->primary, 'btn btn--primary') ?>
+
+<?php endif ?>
+                    </div>
+                </div>
+<?php foreach ($immediate as $action): ?>
+                <form id="<?= $sheetOf($action) ?>" method="post" action="<?= $view->escape($actionUrl) ?>" hidden><?= $view->token() ?><input type="hidden" name="action" value="<?= $action->value ?>"></form>
+<?php endforeach ?>
+
+                <div class="grid grid--2-1 grid--start record-layout" data-record-layout>
+                    <div class="record-layout__main">
+                        <button type="button" class="btn btn--outline btn--sm record-layout__toggle" data-record-sidebar-open aria-controls="record-sidebar" aria-expanded="false"><?= $view->icon('layout-sidebar-right') ?><span class="record-layout__toggle-label" data-record-sidebar-label></span></button>
+                    <div class="record-layout__stack">
+                        <div class="grid grid--3 grid--gap-md">
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Customer</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <?= $item('Name', $text($order->customerName)) ?>
+
+                                    <?= $item('Email', null === $order->customerEmail || '' === $order->customerEmail ? $notSet : '<a href="mailto:' . $view->escape($order->customerEmail) . '">' . $view->escape($order->customerEmail) . '</a>') ?>
+
+                                    <?= $item('Phone', $text($order->customerPhone)) ?>
+
+                                </div>
+                            </section>
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Delivery</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <?= $item('Address', $lines($screen->address)) ?>
+
+                                    <?= $item('Ship to', $text($screen->zone)) ?>
+
+                                    <?= $item('Tracking', '' === $screen->tracking ? '<span class="text--muted">Not dispatched</span>' : $view->escape($screen->tracking)) ?>
+
+                                </div>
+                            </section>
+                            <section class="card">
+                                <div class="card__header">
+                                    <h2 class="card__title">Billing</h2>
+                                </div>
+                                <div class="card__content stack stack--md">
+                                    <?= $item('Invoice to', [] === $screen->billing && [] !== $screen->address ? '<span class="text--muted">Same as delivery</span>' : $lines($screen->billing)) ?>
+
+                                </div>
+                            </section>
+                        </div>
+
+                        <section class="card">
+                            <div class="card__header">
+                                <h2 class="card__title">Items</h2>
+                            </div>
+                            <div class="card__content card__content--flush">
+                                <table class="table table--compact">
+                                    <thead class="table__header">
+                                        <tr class="table__row">
+                                            <th class="table__head" scope="col">Item</th>
+                                            <th class="table__head" scope="col">Qty</th>
+                                            <th class="table__head text--right" scope="col">Price</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="table__body">
+<?php foreach ($screen->lines as $line): ?>
+<?php $detail = OrderView::detail($line); ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell"><strong><?= $view->escape($line->title) ?></strong><?php if ('' !== $detail): ?><br><span class="text--muted"><?= $view->escape($detail) ?></span><?php endif ?></td>
+                                            <td class="table__cell"><?= $line->quantity ?></td>
+                                            <td class="table__cell text--right text--tabular"><?= $view->escape($line->getTotal()->format()) ?></td>
+                                        </tr>
+<?php endforeach ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell text--muted" colspan="2">Items</td>
+                                            <td class="table__cell text--right text--tabular"><?= $view->escape($screen->items->format()) ?></td>
+                                        </tr>
+<?php $discount = OrderView::discount($order); ?>
+<?php if ('' !== $discount): ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell text--muted" colspan="2"><?= $view->escape($discount) ?></td>
+                                            <td class="table__cell text--right text--tabular">−<?= $view->escape($order->getDiscount()->format()) ?></td>
+                                        </tr>
+<?php endif ?>
+<?php if (null !== $order->deliveryCountry): ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell text--muted" colspan="2">Shipping<?= null === $screen->zone ? '' : ' · ' . $view->escape($screen->zone) ?></td>
+                                            <td class="table__cell text--right text--tabular"><?= 0 === $order->shippingCharge ? 'Free' : $view->escape($order->getShippingCharge()->format()) ?></td>
+                                        </tr>
+<?php endif ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell" colspan="2"><strong>Total</strong> <span class="text--muted"><?= $view->escape($screen->taxNote) ?></span></td>
+                                            <td class="table__cell text--right text--tabular"><strong><?= $view->escape($order->getTotal()->format()) ?></strong></td>
+                                        </tr>
+<?php if ($order->refundedAmount > 0): ?>
+                                        <tr class="table__row">
+                                            <td class="table__cell text--muted" colspan="2">Refunded</td>
+                                            <td class="table__cell text--right text--tabular">−<?= $view->escape($order->getRefundedAmount()->format()) ?></td>
+                                        </tr>
+                                        <tr class="table__row">
+                                            <td class="table__cell" colspan="2"><strong>Net paid</strong></td>
+                                            <td class="table__cell text--right text--tabular"><strong><?= $view->escape($screen->left->format()) ?></strong></td>
+                                        </tr>
+<?php endif ?>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </section>
+
+                        <section class="card">
+                            <div class="card__header">
+                                <h2 class="card__title">From the buyer</h2>
+                            </div>
+                            <div class="card__content">
+                                <dl class="datalist datalist--grid datalist--row">
+                                    <div class="datalist__item">
+                                        <dt class="datalist__label">Note</dt>
+                                        <dd class="datalist__value"><?= null === $order->customerNotes || '' === $order->customerNotes ? $notSet : nl2br($view->escape($order->customerNotes)) ?></dd>
+                                    </div>
+                                    <div class="datalist__item">
+                                        <dt class="datalist__label">Newsletter</dt>
+                                        <dd class="datalist__value"><?= $order->newsletterOptIn ? 'Yes' : 'No' ?></dd>
+                                    </div>
+                                </dl>
+                            </div>
+                        </section>
+                    </div>
+                    </div>
+
+                    <div class="record-layout__aside record-layout__stack" id="record-sidebar" data-record-sidebar>
+                        <div class="record-layout__sheet-header">
+                            <h2 class="sheet__title" data-record-sidebar-title></h2>
+                            <button type="button" class="sheet__close" data-record-sidebar-close aria-label="Close"><?= $view->icon('x') ?></button>
+                        </div>
+                        <section class="card">
+                            <div class="card__header">
+                                <h2 class="card__title">Payment</h2>
+                            </div>
+                            <div class="card__content stack stack--md">
+                                <?= $item('Paid', null === $order->paidAt ? $notSet : '<time datetime="' . $view->escape($order->paidAt->format(DATE_ATOM)) . '">' . $view->escape($order->paidAt->format('j M Y g:ia')) . '</time>') ?>
+
+                                <?= $item('Payment reference', $text($order->stripePaymentIntentId)) ?>
+
+                                <?= $item('Refunded', 0 === $order->refundedAmount ? '<span class="text--muted">None</span>' : $view->escape($order->getRefundedAmount()->format())) ?>
+
+                            </div>
+                        </section>
+                        <section class="card">
+                            <div class="card__header">
+                                <h2 class="card__title">Timeline</h2>
+                            </div>
+                            <div class="card__content">
+                                <div class="timeline timeline--compact">
+<?php foreach ($screen->timeline as $entry): ?>
+                                    <div class="timeline__item">
+                                        <span class="timeline__marker timeline__marker--<?= $entry->kind->tone() ?>"><?= $view->icon($entry->kind->icon()) ?></span>
+                                        <div class="timeline__content">
+                                            <div class="timeline__header">
+                                                <span class="timeline__title"><?= $view->escape($entry->title) ?></span>
+                                                <time class="timeline__time" datetime="<?= $view->escape($entry->at->format(DATE_ATOM)) ?>"><?= $view->escape($entry->at->format('j M Y g:ia')) ?></time>
+                                            </div>
+<?php if ('' !== $entry->detail): ?>
+                                            <p class="timeline__description"><?= $view->escape($entry->detail) ?></p>
+<?php endif ?>
+                                        </div>
+                                    </div>
+<?php endforeach ?>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="record-layout__backdrop" data-record-sidebar-close hidden></div>
+                </div>
+<?php if ($actions->offers(OrderAction::Dispatch)): ?>
+
+                <dialog class="sheet sheet--right" id="order-dispatch" aria-labelledby="order-dispatch-title">
+                    <button type="button" class="sheet__backdrop" commandfor="order-dispatch" command="close" aria-label="Close" tabindex="-1"></button>
+                    <div class="sheet__panel">
+                        <div class="sheet__header">
+                            <div>
+                                <h2 class="sheet__title" id="order-dispatch-title">Mark dispatched</h2>
+                            </div>
+                            <button type="button" class="sheet__close" commandfor="order-dispatch" command="close" aria-label="Close"><?= $view->icon('x') ?></button>
+                        </div>
+                        <form class="sheet__content stack stack--md" id="order-dispatch-form" method="post" action="<?= $view->escape($actionUrl) ?>">
+                            <?= $view->token() ?>
+
+                            <input type="hidden" name="action" value="<?= OrderAction::Dispatch->value ?>">
+                            <p class="sheet__description"><?= $view->escape(implode(', ', array_filter([$order->orderRef . ' to ' . ($order->deliveryName ?? $order->customerName ?? 'the buyer'), null === $order->deliveryCountry ? '' : Destination::country($order->deliveryCountry)]))) ?>.</p>
+                            <div class="form__field">
+                                <label class="form__label" for="order-dispatch-carrier">Carrier</label>
+                                <select class="select" id="order-dispatch-carrier" name="carrier">
+<?php foreach (OrderAction::CARRIERS as $carrier): ?>
+                                    <option><?= $view->escape($carrier) ?></option>
+<?php endforeach ?>
+                                </select>
+                            </div>
+                            <div class="form__field">
+                                <label class="form__label" for="order-dispatch-tracking">Tracking number</label>
+                                <input class="input" id="order-dispatch-tracking" name="tracking" placeholder="Optional" autocomplete="off">
+                            </div>
+                        </form>
+                        <div class="sheet__footer">
+                            <button type="button" class="btn btn--outline" commandfor="order-dispatch" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--primary" form="order-dispatch-form"><?= $view->icon('truck') ?><span>Mark dispatched</span></button>
+                        </div>
+                    </div>
+                </dialog>
+<?php endif ?>
+<?php if ($actions->offers(OrderAction::Refund)): ?>
+
+                <dialog class="sheet sheet--right" id="order-refund" aria-labelledby="order-refund-title">
+                    <button type="button" class="sheet__backdrop" commandfor="order-refund" command="close" aria-label="Close" tabindex="-1"></button>
+                    <div class="sheet__panel">
+                        <div class="sheet__header">
+                            <div>
+                                <h2 class="sheet__title" id="order-refund-title">Refund</h2>
+                            </div>
+                            <button type="button" class="sheet__close" commandfor="order-refund" command="close" aria-label="Close"><?= $view->icon('x') ?></button>
+                        </div>
+                        <form class="sheet__content stack stack--md" id="order-refund-form" method="post" action="<?= $view->escape($actionUrl) ?>">
+                            <?= $view->token() ?>
+
+                            <input type="hidden" name="action" value="<?= OrderAction::Refund->value ?>">
+                            <p class="sheet__description">Paid <?= $view->escape($order->getTotal()->format()) ?><?= $order->refundedAmount > 0 ? ', ' . $view->escape($order->getRefundedAmount()->format()) . ' already refunded' : '' ?>. Up to <?= $view->escape($screen->left->format()) ?> can be refunded.</p>
+                            <div class="form__field">
+                                <label class="form__label" for="order-refund-amount">Amount</label>
+                                <input class="input" id="order-refund-amount" name="amount" value="<?= $view->escape($screen->left->format()) ?>" inputmode="decimal" required>
+                            </div>
+                        </form>
+                        <div class="sheet__footer">
+                            <button type="button" class="btn btn--outline" commandfor="order-refund" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--primary" form="order-refund-form"><?= $view->icon('receipt-refund') ?><span>Record refund</span></button>
+                        </div>
+                    </div>
+                </dialog>
+<?php endif ?>
+<?php if ($actions->offers(OrderAction::Cancel)): ?>
+
+                <dialog class="sheet sheet--right" id="order-cancel" aria-labelledby="order-cancel-title">
+                    <button type="button" class="sheet__backdrop" commandfor="order-cancel" command="close" aria-label="Close" tabindex="-1"></button>
+                    <div class="sheet__panel">
+                        <div class="sheet__header">
+                            <div>
+                                <h2 class="sheet__title" id="order-cancel-title"><?= $actions->cancelRefunds ? 'Cancel and refund' : 'Cancel order' ?></h2>
+                            </div>
+                            <button type="button" class="sheet__close" commandfor="order-cancel" command="close" aria-label="Close"><?= $view->icon('x') ?></button>
+                        </div>
+                        <form class="sheet__content stack stack--md" id="order-cancel-form" method="post" action="<?= $view->escape($actionUrl) ?>">
+                            <?= $view->token() ?>
+
+                            <input type="hidden" name="action" value="<?= OrderAction::Cancel->value ?>">
+                            <p class="sheet__description"><?= $actions->cancelRefunds ? 'The order is cancelled and ' . $view->escape($screen->left->format()) . ' refunded.' : 'The order is cancelled, without a refund.' ?> This can’t be undone.</p>
+                        </form>
+                        <div class="sheet__footer">
+                            <button type="button" class="btn btn--outline" commandfor="order-cancel" command="close">Keep the order</button>
+                            <button type="submit" class="btn btn--destructive" form="order-cancel-form"><?= $view->icon('x') ?><span>Cancel order</span></button>
+                        </div>
+                    </div>
+                </dialog>
+<?php endif ?>

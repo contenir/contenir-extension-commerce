@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Contenir\Extension\Commerce\Tests\Integration\Admin;
+
+use Contenir\Extension\Api\Module\MenuGroup;
+use Contenir\Extension\Api\Module\MenuItem;
+use Contenir\Extension\Commerce\CommerceExtension;
+use Contenir\Extension\Commerce\Tests\Trait\CommerceHostTrait;
+use Nyholm\Psr7\ServerRequest;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The Commerce area's section menu, as the host draws it.
+ */
+#[Group('integration')]
+final class OrdersMenuTest extends TestCase
+{
+    use CommerceHostTrait;
+
+    /**
+     * @return array<string, array{string, bool}>
+     */
+    public static function screenProvider(): array
+    {
+        return [
+            'the list'           => ['/admin/extension/commerce/orders', true],
+            'an order'           => ['/admin/extension/commerce/order', true],
+            'a step'             => ['/admin/extension/commerce/order-action', true],
+            'another screen'     => ['/admin/extension/commerce/zones', false],
+            'a screen ending so' => ['/admin/extension/commerce/old-orders', false],
+        ];
+    }
+
+    #[Test]
+    #[DataProvider('screenProvider')]
+    public function leadsToOrdersWithHowManyAreActive(string $path, bool $current): void
+    {
+        $this->addOrder();
+        $this->addOrder(['status' => 'processing']);
+        $this->addOrder(['status' => 'delivered']);
+        $this->addOrder(['status' => 'pending']);
+
+        static::assertEquals(
+            [new MenuGroup('Commerce', [new MenuItem('Orders', 'orders', current: $current, count: 2)])],
+            $this->host->menu(CommerceExtension::HANDLE, new ServerRequest('GET', $path)),
+        );
+    }
+
+    #[Override]
+    protected function setUp(): void
+    {
+        $this->setUpHost();
+    }
+}

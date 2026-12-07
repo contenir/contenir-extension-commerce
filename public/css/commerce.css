@@ -1,0 +1,4 @@
+/* The Orders list: each cell at the top of its row, as a row lists up to three items. */
+.orders .table__cell {
+    vertical-align: top;
+}
