@@ -28,6 +28,8 @@ adheres to [Semantic Versioning](https://semver.org/).
   with a first-item and an each-additional price in each; both blank is no rate. It moves like a spreadsheet and takes
   a block pasted from one (the dashboard's `EditableTable` and `TablePaste`), adds classes, and saves the whole grid in
   one transaction or, with any problem, shows every problem on its cell and saves nothing.
+- Deleting a zone (`zone-delete`) with its countries and rates, and a class (`class-delete`) with its rates, each in one
+  transaction; a class any variant still ships as is refused, naming how many variants and which.
 - Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, vouchers, billing address and newsletter
   opt-in, until it is tagged, and contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base
   select.

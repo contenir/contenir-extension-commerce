@@ -48,8 +48,10 @@ each checked first and then saved in one transaction: a form with a problem is s
 nothing saved, and a save that fails part-way changes nothing. The grid is a `.table--editable` with
 `data-table-paste`, so the dashboard's `EditableTable` moves through it like a spreadsheet and its `TablePaste` takes a
 block copied from one into the rows already there. The add-on's two components, `js/RateGrid.js` (Add class) and
-`js/CountryFilter.js` (the country search), are plain modules with no build step. Zones and classes can't be deleted
-here (a rate is removed by blanking both its prices); a zone emptied of countries ships nowhere.
+`js/CountryFilter.js` (the country search), are plain modules with no build step. A zone's screen has Delete
+(`zone-delete`, Delete), which removes the zone with its countries and rates in one transaction. Each class in the grid
+has Delete (`class-delete`, Delete), which removes it with its rates, or is refused, naming how many variants and which,
+while any variant still ships as it. A rate is removed by blanking both its prices.
 
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a

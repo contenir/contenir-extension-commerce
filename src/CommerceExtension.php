@@ -7,11 +7,13 @@ namespace Contenir\Extension\Commerce;
 use Contenir\Extension\Api\ExtensionInterface;
 use Contenir\Extension\Api\Handler\Privilege;
 use Contenir\Extension\Api\Registry;
+use Contenir\Extension\Commerce\Admin\ClassDeleteHandler;
 use Contenir\Extension\Commerce\Admin\OrderActionHandler;
 use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\ZoneDeleteHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
 use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Override;
@@ -53,6 +55,8 @@ final readonly class CommerceExtension implements ExtensionInterface
         $registry->handler(ZonesHandler::NAME, ZonesHandler::class, Privilege::View);
         $registry->handler(ZoneHandler::NAME, ZoneHandler::class);
         $registry->handler(RatesHandler::NAME, RatesHandler::class);
+        $registry->handler(ZoneDeleteHandler::NAME, ZoneDeleteHandler::class, Privilege::Delete);
+        $registry->handler(ClassDeleteHandler::NAME, ClassDeleteHandler::class, Privilege::Delete);
         $registry->component(self::COUNTRY_FILTER, 'js/CountryFilter.js');
         $registry->component(self::RATE_GRID, 'js/RateGrid.js');
     }

@@ -8,11 +8,13 @@ use Contenir\Extension\Api\Handler\HandlerDeclaration;
 use Contenir\Extension\Api\Handler\Privilege;
 use Contenir\Extension\Api\Module\Component;
 use Contenir\Extension\Api\Registry;
+use Contenir\Extension\Commerce\Admin\ClassDeleteHandler;
 use Contenir\Extension\Commerce\Admin\OrderActionHandler;
 use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\ZoneDeleteHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
 use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Contenir\Extension\Commerce\CommerceExtension;
@@ -67,6 +69,18 @@ final class CommerceExtensionTest extends TestCase
                     ),
                     'zone'         => new HandlerDeclaration('zone', ZoneHandler::class, "{$path}zone"),
                     'rates'        => new HandlerDeclaration('rates', RatesHandler::class, "{$path}rates"),
+                    'zone-delete'  => new HandlerDeclaration(
+                        'zone-delete',
+                        ZoneDeleteHandler::class,
+                        "{$path}zone-delete",
+                        Privilege::Delete,
+                    ),
+                    'class-delete' => new HandlerDeclaration(
+                        'class-delete',
+                        ClassDeleteHandler::class,
+                        "{$path}class-delete",
+                        Privilege::Delete,
+                    ),
                 ],
                 [
                     new Component('[data-country-filter]', 'js/CountryFilter.js'),
