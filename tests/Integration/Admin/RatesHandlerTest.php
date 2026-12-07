@@ -105,6 +105,24 @@ final class RatesHandlerTest extends TestCase
     }
 
     #[Test]
+    public function offersToDeleteEachSavedClass(): void
+    {
+        $book = $this->addClass('Book');
+        $html = $this->drawn($this->page(RatesHandler::class));
+
+        static::assertSame(...self::holds(
+            $html,
+            [
+                "commandfor=\"class-delete-{$book}\" command=\"show-modal\" aria-label=\"Delete Book\"",
+                "<h2 class=\"alertdialog__title\" id=\"class-delete-{$book}-title\">Delete Book?</h2>",
+                "action=\"/admin/extension/commerce/class-delete?class={$book}\"",
+                '<td class="table__cell table__actions"></td></tr>',
+            ],
+            [],
+        ));
+    }
+
+    #[Test]
     public function readsAPostWithoutABodyAsNoChange(): void
     {
         $this->addClass('Book');

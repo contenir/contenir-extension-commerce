@@ -3,7 +3,8 @@
  * A zone's record screen: Update Zone (or Add Zone) in a sticky header with Cancel and Save, the zone's
  * name and its countries as a checklist with a search above it, every country in alphabetical order; a
  * country another zone holds shows that zone and can't be ticked. The sidebar says which classes have no
- * rate here, with a link to Classes and rates. Problems show under their field.
+ * rate here, with a link to Classes and rates. Problems show under their field. A saved zone has Delete,
+ * which asks first and removes the zone with its countries and rates.
  *
  * @var array{
  *     zone: \Contenir\Commerce\Model\Entity\ShippingZoneEntity,
@@ -14,6 +15,8 @@
  * } $values
  * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
  */
+use Contenir\Extension\Commerce\Form\Count;
+
 $zone    = $values['zone'];
 $form    = $values['form'];
 $unrated = $values['unrated'];
@@ -27,6 +30,9 @@ $ticked  = count($form->countries);
                     </div>
                     <div class="pageheader__actions">
                         <a class="btn btn--ghost" href="<?= $view->escape($view->url('zones')) ?>"><?= $view->icon('x') ?><span>Cancel</span></a>
+<?php if (null !== $id): ?>
+                        <button type="button" class="btn btn--outline btn--destructive" commandfor="zone-delete" command="show-modal"><?= $view->icon('trash') ?><span>Delete</span></button>
+<?php endif ?>
                         <button type="submit" form="zone-form" class="btn btn--primary"><?= $view->icon('check') ?><span>Save</span></button>
                     </div>
                 </div>
@@ -85,3 +91,21 @@ $ticked  = count($form->countries);
                         </div>
                     </div>
                 </form>
+<?php if (null !== $id): ?>
+
+                <dialog class="alertdialog" id="zone-delete" role="alertdialog" aria-labelledby="zone-delete-title" aria-describedby="zone-delete-description">
+                    <form class="alertdialog__dialog" method="post" action="<?= $view->escape($view->url('zone-delete', $query)) ?>">
+                        <?= $view->token() ?>
+
+                        <div class="alertdialog__header">
+                            <span class="alertdialog__icon alertdialog__icon--destructive"><?= $view->icon('trash') ?></span>
+                            <h2 class="alertdialog__title" id="zone-delete-title">Delete <?= $view->escape($zone->name) ?>?</h2>
+                            <p class="alertdialog__description" id="zone-delete-description">This removes the zone with its <?= $view->escape(Count::of($ticked, 'country', 'countries')) ?> and its rates. Buyers in those countries can’t check out until they’re in another zone.</p>
+                        </div>
+                        <div class="alertdialog__footer">
+                            <button type="button" class="btn btn--outline" commandfor="zone-delete" command="close">Cancel</button>
+                            <button type="submit" class="btn btn--destructive">Delete zone</button>
+                        </div>
+                    </form>
+                </dialog>
+<?php endif ?>

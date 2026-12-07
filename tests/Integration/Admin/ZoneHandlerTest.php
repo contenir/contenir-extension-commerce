@@ -159,6 +159,24 @@ final class ZoneHandlerTest extends TestCase
     }
 
     #[Test]
+    public function offersToDeleteASavedZone(): void
+    {
+        $zone = $this->addZone('Home', ['AU', 'NF']);
+        $html = $this->drawn($this->page(ZoneHandler::class, query: ['zone' => $zone]));
+
+        static::assertSame(...self::holds(
+            $html,
+            [
+                'commandfor="zone-delete" command="show-modal"',
+                '<h2 class="alertdialog__title" id="zone-delete-title">Delete Home?</h2>',
+                'This removes the zone with its 2 countries and its rates.',
+                "action=\"/admin/extension/commerce/zone-delete?zone={$zone}\"",
+            ],
+            [],
+        ));
+    }
+
+    #[Test]
     public function readsAPostWithoutABodyAsEmpty(): void
     {
         $zone = $this->addZone('Home', ['AU']);
@@ -258,12 +276,13 @@ final class ZoneHandlerTest extends TestCase
         $html   = $this->drawn($result);
 
         static::assertSame(
-            ['New zone', true, true, true],
+            ['New zone', true, true, true, false],
             [
                 $result->template?->title,
                 str_contains($html, '<h1 class="pageheader__title">Add Zone</h1>'),
                 str_contains($html, 'action="/admin/extension/commerce/zone"'),
                 str_contains($html, 'Save the zone, then give its classes rates in Classes and rates.'),
+                str_contains($html, 'zone-delete'),
             ],
         );
     }
