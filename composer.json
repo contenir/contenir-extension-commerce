@@ -18,7 +18,7 @@
         "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
         "ext-intl": "*",
         "contenir/contenir-commerce": "2.0.x-dev",
-        "contenir/contenir-db-model": "^2.0@RC",
+        "contenir/contenir-db-model": "^2.0.0-RC6",
         "contenir/contenir-extension-api": "^0.9.7",
         "php-db/phpdb": "0.6.x-dev",
         "psr/container": "^1.1 || ^2.0",

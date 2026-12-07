@@ -20,4 +20,5 @@ adheres to [Semantic Versioning](https://semver.org/).
 - The order's steps (`order-action`) through contenir-commerce's `FulfilmentService`: Mark processing, Mark
   dispatched with a carrier and tracking number, Mark delivered, Mark collected, Refund (in part or in full) and
   Cancel, each offered only when the status allows it. Refunds go through the payment gateway the host lends.
-- Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, until it is tagged.
+- Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, until it is tagged, and
+  contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base select.

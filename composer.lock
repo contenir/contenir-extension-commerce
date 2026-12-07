@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fc47deb80cf5e153eceb7865dc5d0124",
+    "content-hash": "7584497ea170366d4fd58434eded3c70",
     "packages": [
         {
             "name": "brick/varexporter",
@@ -5172,7 +5172,6 @@
     "minimum-stability": "dev",
     "stability-flags": {
         "contenir/contenir-commerce": 20,
-        "contenir/contenir-db-model": 5,
         "contenir/contenir-qa-tools": 20,
         "php-db/phpdb": 20,
         "php-db/phpdb-sqlite": 20
