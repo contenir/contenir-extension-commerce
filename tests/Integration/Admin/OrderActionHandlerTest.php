@@ -184,12 +184,50 @@ final class OrderActionHandlerTest extends TestCase
     }
 
     #[Test]
+    public function recordsARefundOfADirectChargeWithoutCallingTheProvider(): void
+    {
+        $this->setUpHostOnSite('recorded');
+        $id     = $this->addOrder(['stripe_payment_intent_id' => null, 'direct_charge_id' => 'nab-txn-1']);
+        $result = $this->post(['order' => $id], ['action' => 'refund', 'amount' => '25.50']);
+
+        static::assertSame(
+            [[['level' => 'success', 'text' => 'Refund of $25.50 recorded on ORD-2027-0001.']], 2_550, []],
+            [$result->messages, (int) $this->storedOrder($id)['refunded_amount'], $this->gateway->refunds],
+        );
+    }
+
+    #[Test]
+    public function recordsTheRefundWhenADirectChargeIsCancelled(): void
+    {
+        $this->setUpHostOnSite('recorded');
+        $id = $this->addOrder(['stripe_payment_intent_id' => null, 'direct_charge_id' => 'nab-txn-1']);
+        $this->post(['order' => $id], ['action' => 'cancel']);
+
+        static::assertSame(
+            ['cancelled', 12_000],
+            [$this->storedOrder($id)['status'], (int) $this->storedOrder($id)['refunded_amount']],
+        );
+    }
+
+    #[Test]
     public function refundsThroughThePaymentProvider(): void
     {
         $id = $this->addOrder(['status' => 'dispatched']);
         $this->post(['order' => $id], ['action' => 'refund', 'amount' => '25.50']);
 
         static::assertSame([['pi_test', 2_550]], $this->gateway->refunds);
+    }
+
+    #[Test]
+    public function refusesARefundOfADirectChargeWhenTheSiteSetsNoneUp(): void
+    {
+        $id     = $this->addOrder(['stripe_payment_intent_id' => null, 'direct_charge_id' => 'nab-txn-1']);
+        $result = $this->post(['order' => $id], ['action' => 'refund', 'amount' => '10']);
+
+        static::assertSame(['danger', 0], [
+            $result->messages[0]['level'] ?? null,
+            (int) $this->storedOrder($id)['refunded_amount'],
+        ]);
     }
 
     #[Test]

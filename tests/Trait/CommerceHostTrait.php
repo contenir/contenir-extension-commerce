@@ -132,9 +132,10 @@ trait CommerceHostTrait
     }
 
     /**
-     * @param array<string, object> $lent what the host lends the add-on besides the site's database
+     * @param array<string, object> $lent     what the host lends the add-on besides the site's database
+     * @param string                $sitePath the site's root, one of the sites in TestAsset/Site for its config
      */
-    private function boot(array $lent): void
+    private function boot(array $lent, string $sitePath = '/site'): void
     {
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -145,7 +146,12 @@ trait CommerceHostTrait
         }
 
         $http       = new Psr17Factory();
-        $this->host = new InMemoryHost($http, $http, new FrozenClock(new DateTimeImmutable('2027-02-04 10:00')));
+        $this->host = new InMemoryHost(
+            $http,
+            $http,
+            new FrozenClock(new DateTimeImmutable('2027-02-04 10:00')),
+            sitePath: $sitePath,
+        );
         $this->host->boot(
             [CommerceExtension::HANDLE => new CommerceExtension()],
             [CommerceExtension::HANDLE],
@@ -221,6 +227,19 @@ trait CommerceHostTrait
     {
         $this->gateway = new RecordingGateway();
         $this->boot([]);
+    }
+
+    /**
+     * The host lends the add-on a payment provider that records refunds, on
+     * the site in TestAsset/Site/$site.
+     */
+    private function setUpHostOnSite(string $site): void
+    {
+        $this->gateway = new RecordingGateway();
+        $this->boot(
+            [PaymentGatewayInterface::class => $this->gateway],
+            dirname(__DIR__) . "/TestAsset/Site/{$site}",
+        );
     }
 
     /**

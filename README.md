@@ -43,6 +43,18 @@ The add-on has no tables of its own and ships no migrations: the site creates co
 name. Without one, the gateway is contenir-commerce's `UnconfiguredGateway`, so refunds, and cancelling a paid order,
 are refused with a message. The CMS lends none yet.
 
+Orders paid by a **direct charge** (a card typed on the site, such as NAB Transact) are refunded through a
+`Contenir\Commerce\Payment\DirectChargeGatewayInterface` when the host lends one. Without one, a site whose staff make
+refunds in the payment provider's own portal sets `refunds` to `recorded` in its
+`config/autoload/extensions/commerce.global.php` (a `.local.php` beside it is laid over it):
+
+```php
+return ['extensions' => ['commerce' => ['refunds' => 'recorded']]];
+```
+
+Refund and Cancel then record the refund against the order without calling the provider. Otherwise those refunds are
+refused with a message, as above.
+
 **Shipping** is contenir-commerce's rate table. A zone's name and countries, and the whole classes and rates grid, are
 each checked first and then saved in one transaction: a form with a problem is shown again with every problem marked and
 nothing saved, and a save that fails part-way changes nothing. The grid is a `.table--editable` with
