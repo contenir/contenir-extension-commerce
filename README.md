@@ -48,10 +48,9 @@ the buyer's newsletter choice reads Yes or No.
 
 - PHP 8.3, 8.4 or 8.5, with intl
 - A CMS that hosts contenir/contenir-extension-api 0.9.7 or later and lends add-ons the site's database
-- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, billing
-  address and newsletter opt-in. They are not in a tagged release yet. Until contenir/contenir-commerce#27 is merged
-  this package requires that branch as `dev-feat/billing-newsletter as 2.0.x-dev`; it goes back to `2.0.x-dev`
-  (contenir-commerce's `main`) then, and becomes `^2.0` once contenir-commerce is tagged
+- [contenir/contenir-commerce](https://github.com/contenir/contenir-commerce) 2.0 with its shipping statuses, vouchers,
+  billing address and newsletter opt-in. They are not in a tagged release yet, so this package requires
+  `2.0.x-dev` (contenir-commerce's `main`); it becomes `^2.0` once contenir-commerce is tagged
 
 ## Development
 
