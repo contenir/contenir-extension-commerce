@@ -1,0 +1,82 @@
+{
+    "name": "contenir/contenir-extension-commerce",
+    "description": "The commerce add-on for Contenir CMS: the Commerce area, with a shop's orders, over contenir/contenir-commerce.",
+    "type": "contenir-extension",
+    "license": "BSD-3-Clause",
+    "keywords": [
+        "contenir",
+        "contenir-extension",
+        "commerce",
+        "orders"
+    ],
+    "homepage": "https://contenir.com.au",
+    "support": {
+        "issues": "https://github.com/contenir/contenir-extension-commerce/issues",
+        "source": "https://github.com/contenir/contenir-extension-commerce"
+    },
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "contenir/contenir-extension-api": "^0.9.7"
+    },
+    "require-dev": {
+        "contenir/contenir-qa-tools": "0.1.x-dev",
+        "infection/infection": "^0.34.1",
+        "nyholm/psr7": "^1.8.2",
+        "phpunit/phpunit": "^11.5.50"
+    },
+    "autoload": {
+        "psr-4": {
+            "Contenir\\Extension\\Commerce\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Contenir\\Extension\\Commerce\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "boundary": "extension-boundary",
+        "check": [
+            "@cs-check",
+            "@static-analysis",
+            "@test",
+            "@test-integration",
+            "@mutation-test"
+        ],
+        "cs-check": [
+            "mago format --check",
+            "mago lint",
+            "mago guard"
+        ],
+        "cs-fix": [
+            "mago format",
+            "mago lint --fix"
+        ],
+        "static-analysis": "mago analyze",
+        "test": "phpunit --colors=always --testsuite unit",
+        "test-integration": "phpunit --colors=always --testsuite integration",
+        "test-coverage": "phpunit --colors=always --coverage-clover clover.xml",
+        "mutation-test": "infection"
+    },
+    "extra": {
+        "contenir": {
+            "handle": "commerce",
+            "extension": "Contenir\\Extension\\Commerce\\CommerceExtension",
+            "name": "Commerce"
+        },
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.99"
+        },
+        "sort-packages": true,
+        "allow-plugins": {
+            "infection/extension-installer": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
