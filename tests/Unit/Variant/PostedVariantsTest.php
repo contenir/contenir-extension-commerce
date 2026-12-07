@@ -37,8 +37,11 @@ final class PostedVariantsTest extends TestCase
         $again = 'could not be read. Reload the page and make the changes again.';
 
         return [
-            'not JSON'   => ['{', ['The variants could not be read. Reload the page and make the changes again.']],
-            'not a list' => [
+            'not JSON'                      => [
+                '{',
+                ['The variants could not be read. Reload the page and make the changes again.'],
+            ],
+            'not a list'                    => [
                 '{"a": 1}',
                 ['The variants could not be read. Reload the page and make the changes again.'],
             ],
@@ -50,24 +53,27 @@ final class PostedVariantsTest extends TestCase
                 '[{"price": "1", "shippingClass": "post"}]',
                 ['Variant 1: choose a shipping class from the list.'],
             ],
-            'no price' => ['[{"label": "A3"}]', ['Variant 1: give its price including GST, such as 49.50.']],
-            'a price with too many places' => [
+            'no price'                      => [
+                '[{"label": "A3"}]',
+                ['Variant 1: give its price including GST, such as 49.50.'],
+            ],
+            'a price with too many places'  => [
                 '[{"price": "1.005"}]',
                 ['Variant 1: give its price including GST, such as 49.50.'],
             ],
-            'a stock that is not whole'    => [
+            'a stock that is not whole'     => [
                 '[{"price": "1", "stock": "1.5"}]',
                 ['Variant 1: give its stock as a whole number, or leave it blank when it isn’t counted.'],
             ],
-            'a label too long'             => [
+            'a label too long'              => [
                 '[{"price": "1", "label": "' . str_repeat('l', times: 256) . '"}]',
                 ['Variant 1: keep the label to 255 characters.'],
             ],
-            'the same variant twice'       => [
+            'the same variant twice'        => [
                 '[{"id": 4, "price": "1"}, {"id": 4, "price": "1"}]',
                 ['Variant 2 is in the table twice. Reload the page and make the changes again.'],
             ],
-            'each row with a problem'      => [
+            'each row with a problem'       => [
                 '[{"price": "x"}, {"price": "1"}, {"stock": "-1", "price": "1"}]',
                 [
                     'Variant 1: give its price including GST, such as 49.50.',

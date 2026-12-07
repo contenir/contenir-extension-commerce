@@ -17,7 +17,11 @@ final class PostedVariantTest extends TestCase
     #[Test]
     public function writesTheColumnsEveryShopHasAndTheSitesOwnEmptyOnesAsNull(): void
     {
-        $row = new PostedVariant(4, 'A3', 2, 4_950, null, ['finish_id' => 'matte', 'note' => '', 'other' => 'x']);
+        $row = new PostedVariant(4, 'A3', 2, 4_950, null, [
+            'finish_id' => 'matte',
+            'note'      => '',
+            'other'     => 'x',
+        ]);
         $declaration = new VariantsDeclaration(columns: [
             new VariantColumn('finish_id', 'Finish', 'finish'),
             new VariantColumn('note', 'Note'),

@@ -72,6 +72,7 @@ trait VariantTableTrait
         $this->database->query('CREATE TABLE finish (finish_id TEXT PRIMARY KEY, title TEXT)', []);
         $this->insert('finish', ['finish_id' => 'matte', 'title' => 'Matte']);
         $this->insert('finish', ['finish_id' => 'gloss', 'title' => 'Gloss']);
+        $this->insert('finish', ['finish_id' => '', 'title' => 'Unnamed']);
         $this->host->block(self::PRODUCTS, self::BLOCK, ['title', 'variants']);
     }
 

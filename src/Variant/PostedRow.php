@@ -35,15 +35,15 @@ final class PostedRow
             ! is_array($row['columns'] ?? []),
                 => "{$name} could not be read. Reload the page and make the changes again.",
             '' !== $class && null === Typed::whole($class) => "{$name}: choose a shipping class from the list.",
-            null === $price                                => "{$name}: give its price including GST, such as 49.50.",
+            null === $price => "{$name}: give its price including GST, such as 49.50.",
             '' !== $stock && null === Typed::whole($stock)
                 => "{$name}: give its stock as a whole number, or leave it blank when it isn’t counted.",
-            mb_strlen($label) > PostedVariant::LENGTH      => sprintf(
+            mb_strlen($label) > PostedVariant::LENGTH => sprintf(
                 '%s: keep the label to %d characters.',
                 $name,
                 PostedVariant::LENGTH,
             ),
-            default                                        => new PostedVariant(
+            default => new PostedVariant(
                 0 === $id ? null : $id,
                 Typed::optional($label),
                 Typed::whole($class),

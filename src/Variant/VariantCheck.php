@@ -30,7 +30,7 @@ final readonly class VariantCheck
     private static function columnProblem(string $name, VariantColumn $column, string $typed, array $options): ?string
     {
         return match (true) {
-            '' === $typed                             => null,
+            '' === $typed => null,
             $column->isChosen() && null === ($options[$typed] ?? null)
                 => "{$name}: choose a {$column->label} from the list.",
             mb_strlen($typed) > PostedVariant::LENGTH => sprintf(
@@ -39,7 +39,7 @@ final readonly class VariantCheck
                 $column->label,
                 PostedVariant::LENGTH,
             ),
-            default                                   => null,
+            default => null,
         };
     }
 
