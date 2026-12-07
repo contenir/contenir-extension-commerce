@@ -20,7 +20,8 @@ use function preg_match;
  * checks what contenir-commerce's VoucherRules check (an amount above zero, a
  * percentage of at most 100, an end after the start, a limit of at least
  * one) and what the form itself needs: a code of letters and numbers, and
- * amounts and days that read as such.
+ * amounts and days that read as such; and, through ZeroTotalCheck, that no
+ * order can come to $0.
  */
 final class VoucherCheck
 {
@@ -29,7 +30,7 @@ final class VoucherCheck
      */
     public static function of(VoucherForm $form, DateTimeZone $zone): array
     {
-        return array_filter([
+        $problems = array_filter([
             'code'    => self::code($form->code),
             'amount'  => self::amount($form->type, Decimal::parse($form->amount, 2)),
             'minimum' => self::minimum($form),
@@ -37,6 +38,8 @@ final class VoucherCheck
             'starts'  => Day::isBlankOrDay($form->starts, $zone) ? null : 'Enter the first day as a date.',
             'ends'    => self::ends($form, $zone),
         ]);
+
+        return $problems + ZeroTotalCheck::of($form);
     }
 
     private static function amount(VoucherDiscountType $type, ?int $value): ?string

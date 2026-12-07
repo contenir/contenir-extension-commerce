@@ -31,6 +31,8 @@ with the dashboard's markup:
 | `rates` | Classes and rates: one editable grid with a row for each shipping class (name, weight in kilograms) and, for each zone, a first-item and an each-additional price. Both blank is no rate; $0 and $0 ships free. The last row is empty for a new class, and Add class adds more. Saving posts back to it | View to read, Update to save |
 | `vouchers` | The voucher codes, newest first: what each takes off, when it can be used, how often it has been used against its limit, and a status badge (Active, Scheduled, Expired, Used up; Invalid for stored rules contenir-commerce refuses) | View |
 | `voucher` | A voucher (`voucher=<id>`, or none for a new one), as a record screen: the code (letters and numbers, stored in upper case), Amount or Percentage and how much, the minimum spend, the use limit (Once, Any number of times, or a limit it already has) and the first and last days it can be used. The sidebar shows its status and how often it has been used. Saving posts back to it | View to read, Update to save |
+| `voucher-delete` | Deletes a voucher no order has used, after a confirmation; one an order used is refused, so the order's history keeps it | Delete |
+| `voucher-end` | Ends a voucher that can still be used: today becomes its last day, and the orders that used it keep it. Offered in place of Delete once an order has used the voucher | Update |
 
 Pending orders, whose buyer hasn't paid, are never shown. Every step goes through contenir-commerce's
 `FulfilmentService`, so its lifecycle rules apply; a step it refuses, or a refund the payment provider refuses, changes
@@ -57,7 +59,9 @@ here (a rate is removed by blanking both its prices); a zone emptied of countrie
 zero, a percentage of at most 100, an end after the start, a limit of at least one), and the status comes from
 `VoucherRules::problemFor()` at the host's clock. Days are read in the time zone of the host's clock; a voucher ends at
 the start of the day after its last day, as contenir-commerce expects of a CMS that asks for an end date. Saving never
-changes how many times a voucher has been used, and a code another voucher has is refused. Vouchers are not deleted here.
+changes how many times a voucher has been used, and a code another voucher has is refused. A voucher that could bring an
+order to $0 is refused too, since shipping can be free and payment providers can't take $0: a percentage must be under
+100%, and an amount needs a minimum spend above it.
 
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a

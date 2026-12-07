@@ -12,6 +12,8 @@ use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\VoucherDeleteHandler;
+use Contenir\Extension\Commerce\Admin\VoucherEndHandler;
 use Contenir\Extension\Commerce\Admin\VoucherHandler;
 use Contenir\Extension\Commerce\Admin\VouchersHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
@@ -57,6 +59,8 @@ final readonly class CommerceExtension implements ExtensionInterface
         $registry->handler(RatesHandler::NAME, RatesHandler::class);
         $registry->handler(VouchersHandler::NAME, VouchersHandler::class, Privilege::View);
         $registry->handler(VoucherHandler::NAME, VoucherHandler::class);
+        $registry->handler(VoucherDeleteHandler::NAME, VoucherDeleteHandler::class, Privilege::Delete);
+        $registry->handler(VoucherEndHandler::NAME, VoucherEndHandler::class, Privilege::Update);
         $registry->component(self::COUNTRY_FILTER, 'js/CountryFilter.js');
         $registry->component(self::RATE_GRID, 'js/RateGrid.js');
     }

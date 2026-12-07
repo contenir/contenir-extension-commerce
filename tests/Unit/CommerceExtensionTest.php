@@ -13,6 +13,8 @@ use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\VoucherDeleteHandler;
+use Contenir\Extension\Commerce\Admin\VoucherEndHandler;
 use Contenir\Extension\Commerce\Admin\VoucherHandler;
 use Contenir\Extension\Commerce\Admin\VouchersHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
@@ -43,39 +45,51 @@ final class CommerceExtensionTest extends TestCase
                 "{$root}/templates",
                 "{$root}/public",
                 [
-                    'orders'       => new HandlerDeclaration(
+                    'orders'         => new HandlerDeclaration(
                         'orders',
                         OrdersHandler::class,
                         "{$path}orders",
                         Privilege::View,
                     ),
-                    'order'        => new HandlerDeclaration(
+                    'order'          => new HandlerDeclaration(
                         'order',
                         OrderHandler::class,
                         "{$path}order",
                         Privilege::View,
                     ),
-                    'order-action' => new HandlerDeclaration(
+                    'order-action'   => new HandlerDeclaration(
                         'order-action',
                         OrderActionHandler::class,
                         "{$path}order-action",
                         Privilege::Update,
                     ),
-                    'zones'        => new HandlerDeclaration(
+                    'zones'          => new HandlerDeclaration(
                         'zones',
                         ZonesHandler::class,
                         "{$path}zones",
                         Privilege::View,
                     ),
-                    'zone'         => new HandlerDeclaration('zone', ZoneHandler::class, "{$path}zone"),
-                    'rates'        => new HandlerDeclaration('rates', RatesHandler::class, "{$path}rates"),
-                    'vouchers'     => new HandlerDeclaration(
+                    'zone'           => new HandlerDeclaration('zone', ZoneHandler::class, "{$path}zone"),
+                    'rates'          => new HandlerDeclaration('rates', RatesHandler::class, "{$path}rates"),
+                    'vouchers'       => new HandlerDeclaration(
                         'vouchers',
                         VouchersHandler::class,
                         "{$path}vouchers",
                         Privilege::View,
                     ),
-                    'voucher'      => new HandlerDeclaration('voucher', VoucherHandler::class, "{$path}voucher"),
+                    'voucher'        => new HandlerDeclaration('voucher', VoucherHandler::class, "{$path}voucher"),
+                    'voucher-delete' => new HandlerDeclaration(
+                        'voucher-delete',
+                        VoucherDeleteHandler::class,
+                        "{$path}voucher-delete",
+                        Privilege::Delete,
+                    ),
+                    'voucher-end'    => new HandlerDeclaration(
+                        'voucher-end',
+                        VoucherEndHandler::class,
+                        "{$path}voucher-end",
+                        Privilege::Update,
+                    ),
                 ],
                 [
                     new Component('[data-country-filter]', 'js/CountryFilter.js'),

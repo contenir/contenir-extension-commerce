@@ -26,11 +26,46 @@ final readonly class VoucherEditor
     ) {}
 
     /**
+     * Deletes a voucher no order has used.
+     *
+     * @throws DbModelException
+     */
+    public function delete(VoucherEntity $voucher): void
+    {
+        $this->commerce->em->delete($voucher);
+    }
+
+    /**
+     * Ends the voucher now, so it can't be used again; the orders that used
+     * it keep it in their history.
+     *
+     * @throws DbModelException
+     */
+    public function end(VoucherEntity $voucher): void
+    {
+        $now              = $this->clock->now();
+        $voucher->endsAt  = $now;
+        $voucher->updated = $now;
+        $this->commerce->em->save($voucher);
+    }
+
+    /**
      * @throws DbModelException
      */
     public function find(int $id): ?VoucherEntity
     {
         return $this->commerce->vouchers->find($id);
+    }
+
+    /**
+     * How many orders used the voucher, paid or not: an order records its
+     * voucher when it is placed.
+     *
+     * @throws DbModelException
+     */
+    public function orders(VoucherEntity $voucher): int
+    {
+        return null === $voucher->voucherId ? 0 : $this->commerce->orders->count(['voucherId' => $voucher->voucherId]);
     }
 
     /**

@@ -90,10 +90,10 @@ final class VoucherFormTest extends TestCase
     public function readsBlankFieldsAsNoLimits(): void
     {
         $zone = new DateTimeZone(self::ZONE);
-        $form = VoucherForm::posted(['code' => 'SAVE', 'amount' => '10', 'limit' => ''], $zone);
+        $form = VoucherForm::posted(['code' => 'SAVE', 'type' => 'percentage', 'amount' => '10', 'limit' => ''], $zone);
 
         static::assertSame(
-            [VoucherDiscountType::Amount, 1_000, null, null, null, null, true],
+            [VoucherDiscountType::Percentage, 1_000, null, null, null, null, true],
             [
                 $form->type,
                 $form->value(),

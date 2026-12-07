@@ -31,12 +31,20 @@ final class VoucherHandler implements HandlerInterface
 {
     public const string NAME = 'voucher';
 
+    /**
+     * @throws DbModelException
+     */
     private static function screen(VoucherEditor $editor, VoucherEntity $voucher, VoucherForm $form): HandlerResult
     {
         return HandlerResult::template(
             'vouchers/voucher',
             null === $voucher->voucherId ? 'New voucher' : $voucher->code,
-            ['voucher' => $voucher, 'form' => $form, 'status' => $editor->status($voucher)],
+            [
+                'voucher' => $voucher,
+                'form'    => $form,
+                'status'  => $editor->status($voucher),
+                'orders'  => $editor->orders($voucher),
+            ],
             [],
             new ParentPage('Vouchers', VouchersHandler::NAME),
         );

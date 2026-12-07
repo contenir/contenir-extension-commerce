@@ -33,7 +33,10 @@ adheres to [Semantic Versioning](https://semver.org/).
   voucher rules.
 - A voucher's screen (`voucher`): its code, Amount or Percentage and how much, minimum spend, use limit and first and
   last days, checked as contenir-commerce's `VoucherRules` check them, with a code another voucher has refused; its
-  status and use beside them. Saving never changes how many times it has been used.
+  status and use beside them. Saving never changes how many times it has been used. A voucher that could bring an
+  order to $0 is refused: a percentage must be under 100%, and an amount needs a minimum spend above it.
+- Deleting a voucher no order has used (`voucher-delete`), and ending one an order used (`voucher-end`), which makes
+  today its last day and keeps it in the orders' history.
 - Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, vouchers, billing address and newsletter
   opt-in, until it is tagged, and contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base
   select.

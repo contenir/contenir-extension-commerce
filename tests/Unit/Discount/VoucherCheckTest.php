@@ -6,6 +6,7 @@ namespace Contenir\Extension\Commerce\Tests\Unit\Discount;
 
 use Contenir\Extension\Commerce\Discount\VoucherCheck;
 use Contenir\Extension\Commerce\Discount\VoucherForm;
+use Contenir\Extension\Commerce\Discount\ZeroTotalCheck;
 use DateTimeZone;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
@@ -22,7 +23,7 @@ final class VoucherCheckTest extends TestCase
      */
     public static function postedProvider(): array
     {
-        $fine = ['code' => 'SAVE10', 'amount' => '10'];
+        $fine = ['code' => 'SAVE10', 'amount' => '10', 'minimum' => '50'];
 
         return [
             'all fine'                 => [$fine, []],
@@ -61,10 +62,21 @@ final class VoucherCheckTest extends TestCase
             ],
             'over 100%'                => [
                 ['type' => 'percentage', 'amount' => '100.01'] + $fine,
-                [
-                    'amount' => 'Enter a percentage of at most 100.',
-                ],
+                ['amount' => 'Enter a percentage of at most 100.'],
             ],
+            'all of 100%'              => [
+                ['type' => 'percentage', 'amount' => '100'] + $fine,
+                ['amount' => ZeroTotalCheck::LESS_THAN_ALL],
+            ],
+            'no minimum spend'         => [
+                ['minimum' => ''] + $fine,
+                ['minimum' => ZeroTotalCheck::ABOVE_THE_AMOUNT],
+            ],
+            'a minimum of the amount'  => [
+                ['minimum' => '10.00'] + $fine,
+                ['minimum' => ZeroTotalCheck::ABOVE_THE_AMOUNT],
+            ],
+            'a minimum just above'     => [['minimum' => '10.01'] + $fine, []],
             'a minimum, not an amount' => [
                 ['minimum' => 'some'] + $fine,
                 [

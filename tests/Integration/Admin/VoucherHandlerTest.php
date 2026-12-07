@@ -26,6 +26,28 @@ final class VoucherHandlerTest extends TestCase
     use CommerceHostTrait;
 
     /**
+     * @return array<string, array{array<string, scalar|null>, int, list<string>, list<string>}>
+     */
+    public static function removalProvider(): array
+    {
+        $delete = [
+            'commandfor="voucher-delete" command="show-modal"',
+            'action="/admin/extension/commerce/voucher-delete?voucher=1"',
+        ];
+        $end = [
+            'commandfor="voucher-end" command="show-modal"',
+            'action="/admin/extension/commerce/voucher-end?voucher=1"',
+            '1 order used this voucher, so it can’t be deleted.',
+        ];
+
+        return [
+            'unused'         => [[], 0, $delete, $end],
+            'used'           => [['times_used' => 1], 1, $end, $delete],
+            'used and ended' => [['ends_at' => '2027-02-01 00:00:00'], 1, [], [...$delete, ...$end]],
+        ];
+    }
+
+    /**
      * @return array<string, array{array<string, scalar|null>, string}>
      */
     public static function statusProvider(): array
@@ -126,6 +148,31 @@ final class VoucherHandlerTest extends TestCase
             ['/admin/extension/commerce/vouchers', [['level' => 'warning', 'text' => 'That voucher isn’t there.']]],
             [$result->url, $result->messages],
         );
+    }
+
+    /**
+     * @param array<string, scalar|null> $columns
+     * @param list<string>               $present
+     * @param list<string>               $absent
+     */
+    #[Test]
+    #[DataProvider('removalProvider')]
+    public function offersToDeleteAnUnusedVoucherOrEndAUsedOne(
+        array $columns,
+        int $orders,
+        array $present,
+        array $absent,
+    ): void {
+        $id = $this->addVoucher($columns);
+        for ($n = 0; $n < $orders; $n++) {
+            $this->addOrder(['voucher_id' => $id, 'voucher_code' => 'SAVE10']);
+        }
+
+        static::assertSame(...self::holds(
+            $this->drawn($this->page(VoucherHandler::class, query: ['voucher' => $id])),
+            $present,
+            $absent,
+        ));
     }
 
     #[Test]
