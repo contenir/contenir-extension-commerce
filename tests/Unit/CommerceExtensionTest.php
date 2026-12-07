@@ -13,6 +13,8 @@ use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\VoucherHandler;
+use Contenir\Extension\Commerce\Admin\VouchersHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
 use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Contenir\Extension\Commerce\CommerceExtension;
@@ -26,7 +28,7 @@ use function dirname;
 final class CommerceExtensionTest extends TestCase
 {
     #[Test]
-    public function declaresTheCommerceAreaWithItsOrderAndShippingScreens(): void
+    public function declaresTheCommerceAreaWithItsOrderShippingAndVoucherScreens(): void
     {
         $registry = new Registry(CommerceExtension::HANDLE);
         (new CommerceExtension())->register($registry);
@@ -67,6 +69,13 @@ final class CommerceExtensionTest extends TestCase
                     ),
                     'zone'         => new HandlerDeclaration('zone', ZoneHandler::class, "{$path}zone"),
                     'rates'        => new HandlerDeclaration('rates', RatesHandler::class, "{$path}rates"),
+                    'vouchers'     => new HandlerDeclaration(
+                        'vouchers',
+                        VouchersHandler::class,
+                        "{$path}vouchers",
+                        Privilege::View,
+                    ),
+                    'voucher'      => new HandlerDeclaration('voucher', VoucherHandler::class, "{$path}voucher"),
                 ],
                 [
                     new Component('[data-country-filter]', 'js/CountryFilter.js'),

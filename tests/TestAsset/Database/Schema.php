@@ -56,6 +56,12 @@ final class Schema
                 each_additional INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT,
                 UNIQUE (shipping_class_id, shipping_zone_id)
             )',
+            'CREATE TABLE commerce_voucher (
+                voucher_id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+                discount_type TEXT NOT NULL DEFAULT \'amount\', discount_value INTEGER NOT NULL,
+                minimum_spend INTEGER, starts_at TEXT, ends_at TEXT, usage_limit INTEGER,
+                times_used INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT
+            )',
             'CREATE TABLE email_log (
                 email_log_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, recipient TEXT NOT NULL,
                 subject TEXT NOT NULL, message_class TEXT, status TEXT NOT NULL, error TEXT, created TEXT

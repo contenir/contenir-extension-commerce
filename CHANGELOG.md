@@ -28,5 +28,11 @@ adheres to [Semantic Versioning](https://semver.org/).
   with a first-item and an each-additional price in each; both blank is no rate. It moves like a spreadsheet and takes
   a block pasted from one (the dashboard's `EditableTable` and `TablePaste`), adds classes, and saves the whole grid in
   one transaction or, with any problem, shows every problem on its cell and saves nothing.
+- Discounts › Vouchers (`vouchers`): every voucher code, newest first, with what it takes off, when it can be used, how
+  often it has been used against its limit, and its status (Active, Scheduled, Expired, Used up) from contenir-commerce's
+  voucher rules.
+- A voucher's screen (`voucher`): its code, Amount or Percentage and how much, minimum spend, use limit and first and
+  last days, checked as contenir-commerce's `VoucherRules` check them, with a code another voucher has refused; its
+  status and use beside them. Saving never changes how many times it has been used.
 - Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, until it is tagged, and
   contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base select.

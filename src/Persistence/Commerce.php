@@ -11,10 +11,12 @@ use Contenir\Commerce\Model\Repository\ShippingClassRepository;
 use Contenir\Commerce\Model\Repository\ShippingRateRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneCountryRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneRepository;
+use Contenir\Commerce\Model\Repository\VoucherRepository;
 use Contenir\Commerce\Order\FulfilmentService;
 use Contenir\Commerce\Payment\PaymentGatewayInterface;
 use Contenir\Commerce\Payment\UnconfiguredGateway;
 use Contenir\Db\Model\EntityManager;
+use Contenir\Db\Model\Type\TypeRegistry;
 use Contenir\Extension\Api\Context\ExtensionContextInterface;
 use LogicException;
 use PhpDb\Adapter\AdapterInterface;
@@ -24,7 +26,8 @@ use Psr\Container\ContainerExceptionInterface;
 /**
  * contenir-commerce over the site's database, as the add-on's screens use
  * it: the orders and their lines, the emails sent about them, the shipping
- * zones, classes and rates, the FulfilmentService that moves an order along,
+ * zones, classes and rates, the vouchers, the FulfilmentService that moves an
+ * order along,
  * and the EntityManager the repositories share, for saving in one
  * transaction. Times come from the host's clock.
  *
@@ -48,6 +51,7 @@ final readonly class Commerce
         public EntityManager $em,
         public ShippingClassRepository $classes,
         public ShippingRateRepository $rates,
+        public VoucherRepository $vouchers,
     ) {}
 
     /**
@@ -57,8 +61,10 @@ final readonly class Commerce
     public static function of(ExtensionContextInterface $context): self
     {
         $database  = SiteDatabase::of($context);
-        $em        = new EntityManager($database);
+        $types     = TypeRegistry::withDefaults();
+        $em        = new EntityManager($database, types: $types);
         $container = new CommerceContainer([
+            TypeRegistry::class            => $types,
             AdapterInterface::class        => $database,
             EntityManager::class           => $em,
             ClockInterface::class          => $context->clock(),
@@ -76,6 +82,7 @@ final readonly class Commerce
             $em,
             $container->service(ShippingClassRepository::class),
             $container->service(ShippingRateRepository::class),
+            $container->service(VoucherRepository::class),
         );
     }
 

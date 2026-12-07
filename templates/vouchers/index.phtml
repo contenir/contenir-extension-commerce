@@ -1,0 +1,59 @@
+<?php
+/**
+ * Discounts › Vouchers: its title with Add, then every voucher, newest first, with its code, what it takes
+ * off, when it can be used, how often it has been used against its limit, and its status badge. A code
+ * opens its voucher.
+ *
+ * @var array{vouchers: list<\Contenir\Extension\Commerce\Discount\VoucherRow>} $values
+ * @var \Contenir\Extension\Api\Module\TemplateHelpersInterface $view
+ */
+use Contenir\Extension\Commerce\Discount\VoucherTerms;
+?>
+                <div class="pageheader pageheader--row">
+                    <div class="pageheader__content">
+                        <h1 class="pageheader__title">Vouchers</h1>
+                    </div>
+                    <div class="pageheader__actions">
+                        <a class="btn btn--primary" href="<?= $view->escape($view->url('voucher')) ?>"><?= $view->icon('plus') ?><span>Add</span></a>
+                    </div>
+                </div>
+
+                <div class="card">
+<?php if ([] === $values['vouchers']): ?>
+                    <div class="card__content card__content--pt">
+                        <div class="empty empty--sm">
+                            <div class="empty__icon"><?= $view->icon('ticket') ?></div>
+                            <h2 class="empty__title">No vouchers</h2>
+                            <p class="empty__description">A voucher is a code buyers enter in the cart for an amount or a percentage off the items.</p>
+                        </div>
+                    </div>
+<?php else: ?>
+                    <div class="card__content card__content--flush">
+                        <div class="table__wrapper table__wrapper--borderless">
+                            <table class="table table--hoverable table--card">
+                                <thead class="table__header">
+                                    <tr class="table__row">
+                                        <th class="table__head" scope="col">Code</th>
+                                        <th class="table__head" scope="col">Discount</th>
+                                        <th class="table__head" scope="col">Valid</th>
+                                        <th class="table__head" scope="col">Used</th>
+                                        <th class="table__head" scope="col">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="table__body">
+<?php foreach ($values['vouchers'] as $row): ?>
+<?php $voucher = $row->voucher; ?>
+                                    <tr class="table__row" data-record="<?= (int) $voucher->voucherId ?>">
+                                        <td class="table__cell"><a class="text--medium" href="<?= $view->escape($view->url('voucher', ['voucher' => (int) $voucher->voucherId])) ?>"><?= $view->escape($voucher->code) ?></a></td>
+                                        <td class="table__cell"><?= $view->escape(VoucherTerms::discount($voucher)) ?></td>
+                                        <td class="table__cell"><?= $view->escape(VoucherTerms::valid($voucher)) ?></td>
+                                        <td class="table__cell"><?= $view->escape(VoucherTerms::used($voucher)) ?></td>
+                                        <td class="table__cell"><span class="badge badge--<?= $view->escape($row->status->tone()) ?>"><?= $view->escape($row->status->label()) ?></span></td>
+                                    </tr>
+<?php endforeach ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+<?php endif ?>
+                </div>

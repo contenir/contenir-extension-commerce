@@ -12,6 +12,8 @@ use Contenir\Extension\Commerce\Admin\OrderHandler;
 use Contenir\Extension\Commerce\Admin\OrdersHandler;
 use Contenir\Extension\Commerce\Admin\OrdersMenu;
 use Contenir\Extension\Commerce\Admin\RatesHandler;
+use Contenir\Extension\Commerce\Admin\VoucherHandler;
+use Contenir\Extension\Commerce\Admin\VouchersHandler;
 use Contenir\Extension\Commerce\Admin\ZoneHandler;
 use Contenir\Extension\Commerce\Admin\ZonesHandler;
 use Override;
@@ -21,9 +23,9 @@ use function dirname;
 /**
  * The commerce add-on, as a module: the Commerce area in the navigation
  * rail, which opens on the shop's orders, with a screen for each order and
- * the steps staff take on it, and the shipping zones and the classes and
- * rates grid, over contenir/contenir-commerce's tables in the site's
- * database.
+ * the steps staff take on it, the shipping zones and the classes and rates
+ * grid, and the voucher codes, over contenir/contenir-commerce's tables in
+ * the site's database.
  */
 final readonly class CommerceExtension implements ExtensionInterface
 {
@@ -53,6 +55,8 @@ final readonly class CommerceExtension implements ExtensionInterface
         $registry->handler(ZonesHandler::NAME, ZonesHandler::class, Privilege::View);
         $registry->handler(ZoneHandler::NAME, ZoneHandler::class);
         $registry->handler(RatesHandler::NAME, RatesHandler::class);
+        $registry->handler(VouchersHandler::NAME, VouchersHandler::class, Privilege::View);
+        $registry->handler(VoucherHandler::NAME, VoucherHandler::class);
         $registry->component(self::COUNTRY_FILTER, 'js/CountryFilter.js');
         $registry->component(self::RATE_GRID, 'js/RateGrid.js');
     }

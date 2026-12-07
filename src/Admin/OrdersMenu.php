@@ -25,7 +25,7 @@ use function preg_replace;
  * The Commerce area's section menu: Commerce › Orders, with how many orders
  * are active (paid and waiting to go out) beside it, current on the list and
  * on any order; then Shipping › Zones (current on a zone too) and Classes
- * and rates.
+ * and rates; then Discounts › Vouchers (current on a voucher too).
  */
 final class OrdersMenu implements MenuInterface
 {
@@ -59,6 +59,11 @@ final class OrdersMenu implements MenuInterface
                 ),
                 new MenuItem('Classes and rates', RatesHandler::NAME, current: RatesHandler::NAME === $screen),
             ]),
+            new MenuGroup('Discounts', [new MenuItem(
+                'Vouchers',
+                VouchersHandler::NAME,
+                current: in_array($screen, [VouchersHandler::NAME, VoucherHandler::NAME], strict: true),
+            )]),
         ];
     }
 }

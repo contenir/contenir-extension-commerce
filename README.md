@@ -9,14 +9,14 @@ and variants, money, orders and their lifecycle, shipping); this add-on gives st
 them. A site's public pages use [contenir/contenir-commerce-mezzio](https://github.com/contenir/contenir-commerce-mezzio)
 instead.
 
-The package is new and has no release yet. It has the Commerce area with its orders and its shipping zones and rates
-so far; vouchers and a Variants field type are to follow.
+The package is new and has no release yet. It has the Commerce area with its orders, its shipping zones and rates,
+and its vouchers so far; a Variants field type is to follow.
 
 ## What it adds
 
 **The Commerce area**, from `config/admin.xml`: an area of the navigation rail with the id `commerce`, which opens on
 the orders. Its section menu has Commerce › Orders, with how many orders are active beside it, then Shipping › Zones and
-Classes and rates.
+Classes and rates, and Discounts › Vouchers.
 
 **Its screens** are admin handlers at `/admin/extension/commerce/<name>`, drawn from the templates in `templates/`
 with the dashboard's markup:
@@ -29,14 +29,16 @@ with the dashboard's markup:
 | `zones` | The shipping zones in display order, each with how many countries it covers (and the first few) and how many classes have a rate there; Add starts a new zone | View |
 | `zone` | A zone (`zone=<id>`, or none for a new one), as a record screen: its name and a checklist of every country with a search above it. A country another zone holds shows that zone and can't be ticked. The sidebar names the classes with no rate there. Saving posts back to it | View to read, Update to save |
 | `rates` | Classes and rates: one editable grid with a row for each shipping class (name, weight in kilograms) and, for each zone, a first-item and an each-additional price. Both blank is no rate; $0 and $0 ships free. The last row is empty for a new class, and Add class adds more. Saving posts back to it | View to read, Update to save |
+| `vouchers` | The voucher codes, newest first: what each takes off, when it can be used, how often it has been used against its limit, and a status badge (Active, Scheduled, Expired, Used up; Invalid for stored rules contenir-commerce refuses) | View |
+| `voucher` | A voucher (`voucher=<id>`, or none for a new one), as a record screen: the code (letters and numbers, stored in upper case), Amount or Percentage and how much, the minimum spend, the use limit (Once, Any number of times, or a limit it already has) and the first and last days it can be used. The sidebar shows its status and how often it has been used. Saving posts back to it | View to read, Update to save |
 
 Pending orders, whose buyer hasn't paid, are never shown. Every step goes through contenir-commerce's
 `FulfilmentService`, so its lifecycle rules apply; a step it refuses, or a refund the payment provider refuses, changes
 nothing and says why.
 
 **Its data** is contenir-commerce's tables in the site's database (`commerce_order`, `commerce_order_item`,
-`email_log`, `shipping_zone`, `shipping_zone_country`, `shipping_class` and `shipping_rate`), which the CMS lends
-add-ons as `extensions.database.site`.
+`email_log`, `shipping_zone`, `shipping_zone_country`, `shipping_class`, `shipping_rate` and `commerce_voucher`),
+which the CMS lends add-ons as `extensions.database.site`.
 The add-on has no tables of its own and ships no migrations: the site creates contenir-commerce's tables.
 
 **Refunds** go through a `Contenir\Commerce\Payment\PaymentGatewayInterface` when the host lends one under that
@@ -50,6 +52,12 @@ nothing saved, and a save that fails part-way changes nothing. The grid is a `.t
 block copied from one into the rows already there. The add-on's two components, `js/RateGrid.js` (Add class) and
 `js/CountryFilter.js` (the country search), are plain modules with no build step. Zones and classes can't be deleted
 here (a rate is removed by blanking both its prices); a zone emptied of countries ships nowhere.
+
+**Vouchers** follow contenir-commerce's voucher rules: the form checks what `VoucherRules` checks (an amount above
+zero, a percentage of at most 100, an end after the start, a limit of at least one), and the status comes from
+`VoucherRules::problemFor()` at the host's clock. Days are read in the time zone of the host's clock; a voucher ends at
+the start of the day after its last day, as contenir-commerce expects of a CMS that asks for an end date. Saving never
+changes how many times a voucher has been used, and a code another voucher has is refused. Vouchers are not deleted here.
 
 The timeline is read from what an order records: when it was placed, paid, dispatched, delivered, collected,
 refunded in full and cancelled, and the emails in the email log. contenir-commerce keeps no time for Processing or a
