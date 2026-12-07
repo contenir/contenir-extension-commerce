@@ -54,11 +54,8 @@ final readonly class RateRow
         $extra  = is_array($fields['extra'] ?? null) ? $fields['extra'] : [];
         $cells  = [];
         $errors = [
-            'name' => Name::problem($name, 'Name the class.'),
-            'weight' =>
-                '' === $weight || null !== Decimal::parse($weight, self::GRAMS)
-                    ? null
-                    : 'Enter the weight in kilograms, such as 2.25.',
+            'name'   => Name::problem($name, 'Name the class.'),
+            'weight' => self::weightProblem($weight),
         ];
         foreach ($zones as $zone) {
             $cells[$zone]              = new RateCell(self::text($first, $zone), self::text($extra, $zone));
@@ -97,6 +94,19 @@ final readonly class RateRow
     private static function text(array $fields, int|string $name): string
     {
         return is_string($fields[$name] ?? null) ? trim($fields[$name]) : '';
+    }
+
+    /**
+     * What is wrong with a weight in kilograms, or null when nothing is: blank
+     * is no weight.
+     */
+    private static function weightProblem(string $weight): ?string
+    {
+        if ('' === $weight || null !== Decimal::parse($weight, self::GRAMS)) {
+            return null;
+        }
+
+        return 'Enter the weight in kilograms, such as 2.25.';
     }
 
     /**
