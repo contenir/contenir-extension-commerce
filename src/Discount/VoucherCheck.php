@@ -51,23 +51,23 @@ final class VoucherCheck
         $percentage = VoucherDiscountType::Percentage === $type;
 
         return match (true) {
-            $percentage && (null === $value || $value < 1)       => 'Enter a percentage above zero, such as 12.5.',
+            $percentage && (null === $value || $value < 1) => 'Enter a percentage above zero, such as 12.5.',
             $percentage && $value > VoucherRules::MAX_PERCENTAGE => 'Enter a percentage of at most 100.',
             null === $value || $value < 1 => 'Enter the amount in dollars and cents, above zero.',
-            default                       => null,
+            default => null,
         };
     }
 
     private static function code(string $code): ?string
     {
         return match (true) {
-            '' === $code                                => 'Enter a code.',
-            1 !== preg_match('/^[A-Z0-9]+$/D', $code)   => 'Use letters and numbers only.',
+            '' === $code => 'Enter a code.',
+            1 !== preg_match('/^[A-Z0-9]+$/D', $code) => 'Use letters and numbers only.',
             mb_strlen($code) > VoucherForm::CODE_LENGTH => sprintf(
                 'Keep the code to %d characters.',
                 VoucherForm::CODE_LENGTH,
             ),
-            default                                     => null,
+            default => null,
         };
     }
 
@@ -77,9 +77,9 @@ final class VoucherCheck
         $ends   = $form->endsAt($zone);
 
         return match (true) {
-            ! Day::isBlankOrDay($form->ends, $zone)                => 'Enter the last day as a date.',
+            ! Day::isBlankOrDay($form->ends, $zone) => 'Enter the last day as a date.',
             null !== $starts && null !== $ends && $ends <= $starts => 'End on or after the first day.',
-            default                                                => null,
+            default => null,
         };
     }
 }

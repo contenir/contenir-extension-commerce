@@ -51,11 +51,11 @@ enum VoucherStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Active    => 'Active',
+            self::Active => 'Active',
             self::Scheduled => 'Scheduled',
-            self::Expired   => 'Expired',
-            self::UsedUp    => 'Used up',
-            self::Invalid   => 'Invalid',
+            self::Expired => 'Expired',
+            self::UsedUp => 'Used up',
+            self::Invalid => 'Invalid',
         };
     }
 
@@ -65,10 +65,10 @@ enum VoucherStatus: string
     public function tone(): string
     {
         return match ($this) {
-            self::Active                => 'success-muted',
-            self::Scheduled             => 'info-muted',
+            self::Active => 'success-muted',
+            self::Scheduled => 'info-muted',
             self::Expired, self::UsedUp => 'secondary',
-            self::Invalid               => 'destructive-muted',
+            self::Invalid => 'destructive-muted',
         };
     }
 }

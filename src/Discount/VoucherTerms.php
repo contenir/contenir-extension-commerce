@@ -58,9 +58,9 @@ final class VoucherTerms
 
         return match (true) {
             null !== $from && null !== $until => "{$from} – {$until}",
-            null !== $from                    => "From {$from}",
-            null !== $until                   => "Until {$until}",
-            default                           => 'Any time',
+            null !== $from => "From {$from}",
+            null !== $until => "Until {$until}",
+            default => 'Any time',
         };
     }
 }

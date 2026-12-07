@@ -25,62 +25,62 @@ final class VoucherCheckTest extends TestCase
         $fine = ['code' => 'SAVE10', 'amount' => '10'];
 
         return [
-            'all fine'             => [$fine, []],
-            'no code'              => [['code' => ''] + $fine, ['code' => 'Enter a code.']],
-            'a code with a space'  => [['code' => 'SAVE 10'] + $fine, ['code' => 'Use letters and numbers only.']],
-            'a code with a dash'   => [['code' => 'SAVE-10'] + $fine, ['code' => 'Use letters and numbers only.']],
-            'a code too long'      => [
+            'all fine'                 => [$fine, []],
+            'no code'                  => [['code' => ''] + $fine, ['code' => 'Enter a code.']],
+            'a code with a space'      => [['code' => 'SAVE 10'] + $fine, ['code' => 'Use letters and numbers only.']],
+            'a code with a dash'       => [['code' => 'SAVE-10'] + $fine, ['code' => 'Use letters and numbers only.']],
+            'a code too long'          => [
                 ['code' => str_repeat('A', times: 65)] + $fine,
                 [
                     'code' => 'Keep the code to 64 characters.',
                 ],
             ],
-            'no amount'            => [
+            'no amount'                => [
                 ['amount' => ''] + $fine,
                 [
                     'amount' => 'Enter the amount in dollars and cents, above zero.',
                 ],
             ],
-            'a zero amount'        => [
+            'a zero amount'            => [
                 ['amount' => '0.00'] + $fine,
                 [
                     'amount' => 'Enter the amount in dollars and cents, above zero.',
                 ],
             ],
-            'no percentage'        => [
+            'no percentage'            => [
                 ['type' => 'percentage', 'amount' => 'ten'] + $fine,
                 [
                     'amount' => 'Enter a percentage above zero, such as 12.5.',
                 ],
             ],
-            'a zero percentage'    => [
+            'a zero percentage'        => [
                 ['type' => 'percentage', 'amount' => '0'] + $fine,
                 [
                     'amount' => 'Enter a percentage above zero, such as 12.5.',
                 ],
             ],
-            'over 100%'            => [
+            'over 100%'                => [
                 ['type' => 'percentage', 'amount' => '100.01'] + $fine,
                 [
                     'amount' => 'Enter a percentage of at most 100.',
                 ],
             ],
-            'a minimum that isn’t' => [
+            'a minimum, not an amount' => [
                 ['minimum' => 'some'] + $fine,
                 [
                     'minimum' => 'Enter the minimum spend in dollars and cents, or leave it blank for none.',
                 ],
             ],
             'a limit of none' => [['limit' => '0'] + $fine, ['limit' => 'Choose how many times the code can be used.']],
-            'a limit that isn’t'     => [
+            'a limit, not a number'  => [
                 ['limit' => 'many'] + $fine,
                 ['limit' => 'Choose how many times the code can be used.'],
             ],
-            'a first day that isn’t' => [
+            'a first day, not a day' => [
                 ['starts' => '2027-02-30'] + $fine,
                 ['starts' => 'Enter the first day as a date.'],
             ],
-            'a last day that isn’t'  => [['ends' => 'March'] + $fine, ['ends' => 'Enter the last day as a date.']],
+            'a last day, not a day'  => [['ends' => 'March'] + $fine, ['ends' => 'Enter the last day as a date.']],
             'ending before starting' => [
                 ['starts' => '2027-02-02', 'ends' => '2027-02-01'] + $fine,
                 [
