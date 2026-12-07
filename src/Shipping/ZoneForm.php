@@ -79,11 +79,15 @@ final readonly class ZoneForm
      */
     private static function countryProblem(string $code, array $known, array $taken): ?string
     {
-        return match (true) {
-            ! array_key_exists($code, $known) => sprintf('%s is not a country on the list.', $code),
-            array_key_exists($code, $taken) => sprintf('%s is in %s already.', $known[$code], $taken[$code]),
-            default => null,
-        };
+        if (! array_key_exists($code, $known)) {
+            return sprintf('%s is not a country on the list.', $code);
+        }
+
+        if (array_key_exists($code, $taken)) {
+            return sprintf('%s is in %s already.', $known[$code], $taken[$code]);
+        }
+
+        return null;
     }
 
     public function isValid(): bool
