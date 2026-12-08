@@ -56,6 +56,10 @@ final class Schema
                 each_additional INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT,
                 UNIQUE (shipping_class_id, shipping_zone_id)
             )',
+            'CREATE TABLE commerce_order_email_queue (
+                queued_email_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER NOT NULL, email TEXT NOT NULL,
+                refund_amount INTEGER, refund_full INTEGER NOT NULL DEFAULT 0, queued_at TEXT, handled_at TEXT
+            )',
             'CREATE TABLE email_log (
                 email_log_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, recipient TEXT NOT NULL,
                 subject TEXT NOT NULL, message_class TEXT, status TEXT NOT NULL, error TEXT, created TEXT
