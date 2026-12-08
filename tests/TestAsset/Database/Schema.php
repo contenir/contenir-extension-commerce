@@ -56,9 +56,18 @@ final class Schema
                 each_additional INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT,
                 UNIQUE (shipping_class_id, shipping_zone_id)
             )',
+            'CREATE TABLE item_variant (
+                item_variant_id INTEGER PRIMARY KEY AUTOINCREMENT, item_id INTEGER NOT NULL, label TEXT, sku TEXT,
+                price INTEGER NOT NULL DEFAULT 0, stock INTEGER, shipping_class_id INTEGER,
+                sequence INTEGER NOT NULL DEFAULT 0, created TEXT, updated TEXT
+            )',
             'CREATE TABLE email_log (
                 email_log_id INTEGER PRIMARY KEY AUTOINCREMENT, order_id INTEGER, recipient TEXT NOT NULL,
                 subject TEXT NOT NULL, message_class TEXT, status TEXT NOT NULL, error TEXT, created TEXT
+            )',
+            'CREATE TABLE item (
+                item_id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, description TEXT,
+                status TEXT NOT NULL DEFAULT \'listed\', created TEXT, updated TEXT
             )',
         ];
     }

@@ -9,8 +9,8 @@ and variants, money, orders and their lifecycle, shipping); this add-on gives st
 them. A site's public pages use [contenir/contenir-commerce-mezzio](https://github.com/contenir/contenir-commerce-mezzio)
 instead.
 
-The package is new and has no release yet. It has the Commerce area with its orders and its shipping zones and rates
-so far; vouchers and a Variants field type are to follow.
+The package is new and has no release yet. It has the Commerce area with its orders and its shipping zones and rates,
+and the Variants field type, so far; vouchers are to follow.
 
 ## What it adds
 
@@ -35,8 +35,8 @@ Pending orders, whose buyer hasn't paid, are never shown. Every step goes throug
 nothing and says why.
 
 **Its data** is contenir-commerce's tables in the site's database (`commerce_order`, `commerce_order_item`,
-`email_log`, `shipping_zone`, `shipping_zone_country`, `shipping_class` and `shipping_rate`), which the CMS lends
-add-ons as `extensions.database.site`.
+`email_log`, `shipping_zone`, `shipping_zone_country`, `shipping_class`, `shipping_rate`, `item` and `item_variant`),
+which the CMS lends add-ons as `extensions.database.site`.
 The add-on has no tables of its own and ships no migrations: the site creates contenir-commerce's tables.
 
 **Refunds** go through a `Contenir\Commerce\Payment\PaymentGatewayInterface` when the host lends one under that
@@ -57,6 +57,48 @@ partial refund, so those don't show in it. The home country, whose orders are li
 Australia. Billing shows the billing address the buyer gave, or "Same as delivery" for a shipped order without one, and
 the buyer's newsletter choice reads Yes or No. A discount shows between the items and shipping, with the code of the
 voucher that gave it.
+
+**The Variants field type**, `commerce:variants`, edits a record's variants on the record's own form, such as a
+product's, with a row for each variant: a drag handle, the site's own columns, the label, the shipping class, the price
+including GST and the stock (blank when it isn't counted; 0 shows the variant as sold), and Add variant below. The
+variants keep the table's order, so a site's product page can preselect the first. A site places the field on the section, and a `<variants>` element in the section's
+`commerce` block says which item the record's variants belong to and which columns of its own the table shows:
+
+```json
+"fields": {
+    "variants": { "label": "Variants", "type": "commerce:variants" }
+},
+"extensions": {
+    "commerce": {
+        "variants": {
+            "key": "page_id",
+            "column": [
+                { "name": "finish_id", "label": "Finish", "table": "finish", "value": "finish_id", "text": "title" },
+                { "name": "note", "label": "Note" }
+            ]
+        }
+    }
+}
+```
+
+| On `variants` | Means | By default |
+| --- | --- | --- |
+| `field` | The field the table is drawn in | `variants` |
+| `key` | The column of the `item` table holding the record's id | `item_id`, for records that are the items |
+| `record-key` | The record's own column holding its id | the same as `key` |
+| `column` | A column of the site's on `item_variant`: `name` and `label`, and, to choose it from a table's rows, `table`, `value` (the column's own name by default) and `text` (`title` by default); without `table` it is typed | none |
+
+The block binds the add-on's two listeners to the field, as if the site had written them: `check-variants`
+(`RecordPreSave`), which holds the save with each problem on the field, and `save-variants` (`RecordSave`), which
+writes the variants inside the record's save, on its transaction, so the record and its variants are saved together or
+not at all. A record with variants and no item gets one, listed. The field's value isn't one of the record's columns: an
+empty value, as a form posts when the table wasn't edited, leaves the variants as they are. A saved variant's stock is
+written only when staff changed it from what the table was loaded with, so a sale made while the form was open isn't
+undone. A variant any order line
+refers to can't be removed; contenir-commerce has no way to hide one, so the form says to set its stock to 0 to stop
+selling it instead. The table is drawn by `js/Variants.js` as a `.table--editable` with `data-table-reorder`, so the
+dashboard's `EditableTable` moves through it like a spreadsheet and its `TableReorder` drags its rows. Once the table
+is in the page it fires a bubbling `contenir:enhance` event, which the CMS answers by enhancing the new markup.
 
 ## Requirements
 

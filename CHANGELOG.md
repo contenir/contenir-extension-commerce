@@ -28,6 +28,10 @@ adheres to [Semantic Versioning](https://semver.org/).
   with a first-item and an each-additional price in each; both blank is no rate. It moves like a spreadsheet and takes
   a block pasted from one (the dashboard's `EditableTable` and `TablePaste`), adds classes, and saves the whole grid in
   one transaction or, with any problem, shows every problem on its cell and saves nothing.
+- The Variants field type (`commerce:variants`), which a site places on a section with a `<variants>` element in the
+  section's `commerce` block: an editable table of the record's variants (drag order, the site's own columns, label,
+  shipping class, price including GST, and stock, where blank isn't counted and 0 is sold), saved with the record in its
+  transaction. A variant on an order can't be removed, and the form says to set its stock to 0 instead.
 - Requires contenir/contenir-commerce `2.0.x-dev`, for its shipping statuses, vouchers, billing address and newsletter
   opt-in, until it is tagged, and contenir/contenir-db-model 2.0.0-RC6 or later, whose `findBy()` takes a base
   select.
