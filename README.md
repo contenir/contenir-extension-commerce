@@ -97,8 +97,8 @@ written only when staff changed it from what the table was loaded with, so a sal
 undone. A variant any order line
 refers to can't be removed; contenir-commerce has no way to hide one, so the form says to set its stock to 0 to stop
 selling it instead. The table is drawn by `js/Variants.js` as a `.table--editable` with `data-table-reorder`, so the
-dashboard's `EditableTable` moves through it like a spreadsheet and its `TableReorder` drags its rows, where the host
-enhances markup a component adds after the page loads.
+dashboard's `EditableTable` moves through it like a spreadsheet and its `TableReorder` drags its rows. Once the table
+is in the page it fires a bubbling `contenir:enhance` event, which the CMS answers by enhancing the new markup.
 
 ## Requirements
 

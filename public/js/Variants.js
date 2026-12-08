@@ -174,6 +174,7 @@ export default class Variants {
         table.addEventListener('table:reorder', write);
         control.hidden = true;
         control.after(wrapper);
+        wrapper.dispatchEvent(new CustomEvent('contenir:enhance', { bubbles: true }));
 
         this.elements.set(control, {
             cleanup: () => {
