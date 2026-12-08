@@ -10,12 +10,14 @@ use Contenir\Extension\Commerce\Admin\OrderActionHandler;
 use Contenir\Extension\Commerce\Tests\Trait\CommerceHostTrait;
 use Nyholm\Psr7\ServerRequest;
 use Override;
+use PhpDb\Adapter\Adapter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
 use function array_keys;
+use function array_map;
 
 /**
  * The steps staff take on the order screen, through contenir-commerce.
@@ -132,6 +134,63 @@ final class OrderActionHandlerTest extends TestCase
                 'ORD-2027-0001 cancelled.',
             ],
         ];
+    }
+
+    #[Test]
+    public function aCancelQueuesTheRefundInFull(): void
+    {
+        $id = $this->addOrder();
+        $this->post(['order' => $id], ['action' => 'cancel']);
+
+        static::assertSame([[$id, 'refunded', 12_000, 1]], $this->queuedEmails());
+    }
+
+    #[Test]
+    public function aDispatchQueuesTheDispatchedEmailForTheSite(): void
+    {
+        $id = $this->addOrder();
+        $this->post(['order' => $id], ['action' => 'dispatch', 'carrier' => 'DHL']);
+
+        static::assertSame([[$id, 'dispatched', null, 0]], $this->queuedEmails());
+    }
+
+    #[Test]
+    public function aRefundQueuesTheRefundEmailWithItsAmount(): void
+    {
+        $id = $this->addOrder(['status' => 'dispatched']);
+        $this->post(['order' => $id], ['action' => 'refund', 'amount' => '25.50']);
+
+        static::assertSame([[$id, 'refunded', 2_550, 0]], $this->queuedEmails());
+    }
+
+    #[Test]
+    public function aStepIsTakenWhenItsEmailCannotBeQueued(): void
+    {
+        $this->database->query('DROP TABLE commerce_order_email_queue', Adapter::QUERY_MODE_EXECUTE);
+        $id     = $this->addOrder();
+        $result = $this->post(['order' => $id], ['action' => 'dispatch']);
+
+        static::assertSame(
+            [
+                [['level' => 'success', 'text' => 'ORD-2027-0001 marked dispatched.']],
+                'dispatched',
+                ['error', 'The order email for {event} could not be queued: {reason}'],
+            ],
+            [
+                $result->messages,
+                $this->storedOrder($id)['status'],
+                [$this->host->logs()[0]['level'] ?? null, $this->host->logs()[0]['message'] ?? null],
+            ],
+        );
+    }
+
+    #[Test]
+    public function aStepThatSendsNoEmailQueuesNone(): void
+    {
+        $id = $this->addOrder();
+        $this->post(['order' => $id], ['action' => 'processing']);
+
+        static::assertSame([], $this->queuedEmails());
     }
 
     /**
@@ -290,5 +349,23 @@ final class OrderActionHandlerTest extends TestCase
     private function post(array $query, array $body): HandlerResult
     {
         return $this->page(OrderActionHandler::class, 'POST', $query, $body);
+    }
+
+    /**
+     * Each email queued for the site, as its order, kind, refund amount and whether the refund was in full.
+     *
+     * @return list<array{int, string, int|null, int}>
+     */
+    private function queuedEmails(): array
+    {
+        return array_map(
+            static fn(array $row): array => [
+                (int) $row['order_id'],
+                (string) $row['email'],
+                null === $row['refund_amount'] ? null : (int) $row['refund_amount'],
+                (int) $row['refund_full'],
+            ],
+            $this->database->query('SELECT * FROM commerce_order_email_queue ORDER BY queued_email_id', [])->toArray(),
+        );
     }
 }

@@ -11,6 +11,7 @@ use Contenir\Commerce\Model\Repository\ShippingClassRepository;
 use Contenir\Commerce\Model\Repository\ShippingRateRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneCountryRepository;
 use Contenir\Commerce\Model\Repository\ShippingZoneRepository;
+use Contenir\Commerce\Order\Email\OrderEmailQueue;
 use Contenir\Commerce\Order\FulfilmentService;
 use Contenir\Commerce\Payment\PaymentGatewayInterface;
 use Contenir\Commerce\Payment\UnconfiguredGateway;
@@ -20,6 +21,7 @@ use LogicException;
 use PhpDb\Adapter\AdapterInterface;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerExceptionInterface;
+use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * contenir-commerce over the site's database, as the add-on's screens use
@@ -31,6 +33,9 @@ use Psr\Container\ContainerExceptionInterface;
  * Refunds go through the PaymentGatewayInterface the host lends, which a
  * site or another add-on provides; without one, the gateway is
  * contenir-commerce's UnconfiguredGateway, which refuses to move money.
+ *
+ * The steps' events go to OrderEvents, which queues the buyer's emails in
+ * contenir-commerce's commerce_order_email_queue for the site to send.
  */
 final readonly class Commerce
 {
@@ -59,10 +64,11 @@ final readonly class Commerce
         $database  = SiteDatabase::of($context);
         $em        = new EntityManager($database);
         $container = new CommerceContainer([
-            AdapterInterface::class        => $database,
-            EntityManager::class           => $em,
-            ClockInterface::class          => $context->clock(),
-            PaymentGatewayInterface::class => self::gateway($context),
+            AdapterInterface::class         => $database,
+            EntityManager::class            => $em,
+            ClockInterface::class           => $context->clock(),
+            PaymentGatewayInterface::class  => self::gateway($context),
+            EventDispatcherInterface::class => new OrderEvents((new OrderEmailQueue($em))(...), $context->logger()),
         ]);
 
         return new self(

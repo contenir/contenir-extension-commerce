@@ -43,6 +43,15 @@ The add-on has no tables of its own and ships no migrations: the site creates co
 name. Without one, the gateway is contenir-commerce's `UnconfiguredGateway`, so refunds, and cancelling a paid order,
 are refused with a message. The CMS lends none yet.
 
+**Order emails** go out from the site, as the shop's do. The CMS runs none of the site's listeners, so the steps'
+events go to contenir-commerce's `OrderEmailQueue`, which queues the dispatched email when an order is marked
+dispatched, and the refund email (the cancellation, for a cancelled order) with the amount and whether it was in full
+for each refund, in `commerce_order_email_queue`. The site sends them with contenir-commerce-mezzio's
+`contenir-commerce-emails` command, from cron, through its own templates and transport, and logs them in `email_log`,
+where the order's timeline shows them. A site that uses the Commerce area creates that table (its SQL is in
+contenir-commerce's docs). A step whose email can't be queued is still taken: the failure is logged, and staff see no
+error.
+
 **Shipping** is contenir-commerce's rate table. A zone's name and countries, and the whole classes and rates grid, are
 each checked first and then saved in one transaction: a form with a problem is shown again with every problem marked and
 nothing saved, and a save that fails part-way changes nothing. The grid is a `.table--editable` with
